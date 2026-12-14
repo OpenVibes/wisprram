@@ -221,7 +221,7 @@ Bug reports, ideas and pull requests are welcome. Start with [CONTRIBUTING.md](C
 
 ## License
 
-[MIT](LICENSE) © 2026 Anirudh Sharma. Built by [GoodLook Labs](https://github.com/OpenVibes).
+[MIT](LICENSE) © 2026 OpenVibes. Built by [GoodLook Labs](https://github.com/OpenVibes).
 
 ## Acknowledgements
 

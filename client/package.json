@@ -3,7 +3,7 @@
   "productName": "WisprRam",
   "version": "0.2.0",
   "description": "Self-hosted voice dictation client for WisprRam server",
-  "author": "Anirudh Sharma <126901961+anisharma07@users.noreply.github.com>",
+  "author": "OpenVibes <126901961+anisharma07@users.noreply.github.com>",
   "license": "MIT",
   "homepage": "https://openvibes.github.io/wisprram/",
   "repository": {

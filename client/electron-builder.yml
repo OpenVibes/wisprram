@@ -2,7 +2,7 @@
 # Rebuild: see scripts/build-mac.sh and scripts/build-win-linux.sh (docs/DEVELOPMENT.md)
 appId: com.anirudh.wisprram
 productName: WisprRam
-copyright: Copyright (c) 2026 Anirudh Sharma
+copyright: Copyright (c) 2026 OpenVibes
 directories:
   buildResources: build
   output: release/${version}
@@ -116,8 +116,8 @@ linux:
   icon: build/icon.png
   category: Utility
   packageCategory: utils
-  maintainer: Anirudh Sharma <126901961+anisharma07@users.noreply.github.com>
-  vendor: Anirudh Sharma
+  maintainer: OpenVibes <126901961+anisharma07@users.noreply.github.com>
+  vendor: OpenVibes
   synopsis: Self-hosted voice dictation
   description: Hold a hotkey, speak, and the cleaned-up transcript from your own WisprRam server is pasted into the active app.
   executableName: wisprram
