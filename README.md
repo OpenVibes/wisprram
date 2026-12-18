@@ -19,8 +19,8 @@
 </p>
 
 <p align="center">
-  <a href="https://openvibes.github.io/wisprram/">Website</a> ·
-  <a href="https://openvibes.github.io/wisprram/#film">Watch the film</a> ·
+  <a href="https://wisprram.servewell.site/">Website</a> ·
+  <a href="https://wisprram.servewell.site/#film">Watch the film</a> ·
   <a href="https://github.com/OpenVibes/wisprram/releases/latest">Download</a> ·
   <a href="docs/SERVER_SETUP.md">Server setup</a> ·
   <a href="docs/CLIENT_SETUP.md">App setup</a> ·
@@ -39,11 +39,11 @@
 A 3 second dictation comes back in about **0.4 seconds** on a laptop RTX 4060. No subscription, no cloud, no account.
 
 <p align="center">
-  <a href="https://openvibes.github.io/wisprram/#film">
+  <a href="https://wisprram.servewell.site/#film">
     <img src="docs/images/film.jpg" alt="Watch WisprRam in one minute: a still from the product film, with a Play the film button" width="860">
   </a>
   <br>
-  <a href="https://openvibes.github.io/wisprram/#film"><strong>Watch WisprRam in one minute</strong></a> (music only, no narration)
+  <a href="https://wisprram.servewell.site/#film"><strong>Watch WisprRam in one minute</strong></a> (music only, no narration)
 </p>
 
 ## Features
@@ -112,7 +112,7 @@ The installer checks your Python (3.10 to 3.12, or uses uv) and GPU, installs th
 
 ### 2. Install the app
 
-Download it from the [latest release](https://github.com/OpenVibes/wisprram/releases/latest) or from the [website](https://openvibes.github.io/wisprram/), which picks the right file for your OS.
+Download it from the [latest release](https://github.com/OpenVibes/wisprram/releases/latest) or from the [website](https://wisprram.servewell.site/), which picks the right file for your OS.
 
 | Platform | File | Notes |
 |---|---|---|

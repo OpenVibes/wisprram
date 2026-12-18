@@ -5,6 +5,6 @@
 window.WISPRRAM = {
   owner: 'OpenVibes',
   repo: 'wisprram',
-  pagesUrl: 'https://openvibes.github.io/wisprram/',
+  pagesUrl: 'https://wisprram.servewell.site/',
   org: 'GoodLook Labs'
 }

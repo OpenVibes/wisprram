@@ -5,7 +5,7 @@
   "description": "Self-hosted voice dictation client for WisprRam server",
   "author": "OpenVibes <126901961+anisharma07@users.noreply.github.com>",
   "license": "MIT",
-  "homepage": "https://openvibes.github.io/wisprram/",
+  "homepage": "https://wisprram.servewell.site/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/OpenVibes/wisprram.git",

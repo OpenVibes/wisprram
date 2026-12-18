@@ -4,7 +4,7 @@ The WisprRam app is a small Electron application for macOS, Windows and Linux. I
 
 ## Download
 
-Get the installer for your system from the [latest release](https://github.com/OpenVibes/wisprram/releases/latest) or from the [website](https://openvibes.github.io/wisprram/), which picks the right one for you.
+Get the installer for your system from the [latest release](https://github.com/OpenVibes/wisprram/releases/latest) or from the [website](https://wisprram.servewell.site/), which picks the right one for you.
 
 | OS | File |
 |---|---|
