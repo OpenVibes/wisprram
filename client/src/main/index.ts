@@ -11,11 +11,17 @@ import { Hotkeys } from './hotkeys'
 import { registerIpc, type IpcContext } from './ipc-handlers'
 import { log } from './log'
 import { captureSelection, insertText } from './paste'
+import { OverlayDecoder } from './offline/decoder'
+import { LocalHistory } from './offline/local-history'
+import { DictationRouter } from './offline/router'
+import { OfflineRunner } from './offline/runner'
+import { offlinePaths, OfflineService } from './offline/service'
+import { ModelStore } from './offline/store'
 import { Recorder } from './recorder'
 import { SettingsStore } from './settings-store'
 import { runSmokeTest } from './smoke'
 import { AppTray } from './tray'
-import { Windows } from './windows'
+import { resourcesDir, Windows } from './windows'
 
 const SMOKE = process.env['WISPRRAM_SMOKE'] === '1'
 const isMac = process.platform === 'darwin'
@@ -58,6 +64,50 @@ async function boot(): Promise<void> {
   const api = new ApiClient(() => ({ baseUrl: settings.get().serverUrl, token: settings.getToken() }))
   const conn = new ConnectionMonitor(api, settings)
 
+  // Offline dictation: a small speech model on this computer, for when the server can't be reached.
+  const decoder = new OverlayDecoder((id, audio, mime) => windows.sendToOverlay(IPC.evRecDecode, id, audio, mime))
+  const localHistory = new LocalHistory(join(app.getPath('userData'), 'offline-history.json'), log)
+  const { wasm, builtInDir, dir } = offlinePaths(resourcesDir(), app.getPath('userData'))
+  const runner = OfflineRunner.fromFile(join(__dirname, 'offline-worker.js'))
+  const offline = new OfflineService({
+    getSettings: () => settings.get(),
+    setLanguages: (offlineLanguages) => void settings.set({ offlineLanguages }),
+    store: new ModelStore({ builtInDir, dir }),
+    wasm,
+    runner,
+    decode: (audio, mime) => decoder.decode(audio, mime),
+    onStatus: (s) => {
+      windows.sendToMain(IPC.evOffline, s)
+      conn.setOfflineReady(s.ready)
+    },
+    log
+  })
+  conn.setOfflineReady(offline.ready)
+  const router = new DictationRouter({
+    server: {
+      dictate: (a, o, s) => api.dictate(a, o, s),
+      command: (a, o, s) => api.command(a, o, s),
+      probe: (ms) => api.health(undefined, ms)
+    },
+    connection: () => conn.getStatus().connection,
+    recheck: () => void conn.refresh(),
+    offline,
+    onOffline: (r, o) =>
+      localHistory.add({
+        id: r.id,
+        created_at: new Date().toISOString(),
+        kind: 'dictation',
+        raw_text: r.raw_text,
+        text: r.text,
+        app_name: o.app?.name ?? null,
+        audio_ms: r.audio_ms,
+        word_count: r.word_count,
+        has_audio: false,
+        meta: { offline: true, stt_model: r.stt_model, cleanup: r.cleanup, style: r.style, language: r.language, cleanup_used: r.cleanup_used, timings: r.timings }
+      }),
+    log
+  })
+
   const archive = new ArchiveService({
     getSettings: () => settings.get(),
     defaultDir: () => {
@@ -70,13 +120,14 @@ async function boot(): Promise<void> {
       return join(docs, 'WisprRam')
     },
     client: () => ({ version: app.getVersion(), platform: process.platform, arch: process.arch }),
-    api: { historyGet: (id) => api.historyGet(id), historyAudio: (id) => api.historyAudio(id) },
+    api: { historyGet: async (id) => localHistory.get(id) ?? api.historyGet(id), historyAudio: (id) => api.historyAudio(id) },
     onSaved: (e) => windows.sendToMain(IPC.evArchiveSaved, e),
     setHint: (t) => conn.setExtraHint('archive', t),
     log
   })
 
   let hotkeys: Hotkeys | null = null
+  let lastStart = 0
   const recorder = new Recorder({
     getSettings: () => settings.get(),
     overlay: {
@@ -84,7 +135,7 @@ async function boot(): Promise<void> {
       stop: () => windows.sendToOverlay(IPC.evRecStop),
       cancel: () => windows.sendToOverlay(IPC.evRecCancel)
     },
-    api,
+    api: router,
     insert: (text) => {
       const s = settings.get()
       return insertText(text, s.pasteMethod, s.restoreClipboard)
@@ -96,6 +147,10 @@ async function boot(): Promise<void> {
       conn.setRecState(s)
       windows.onRecState(s, settings.get().showOverlay)
       hotkeys?.onRecState()
+      if (s.phase === 'recording' && s.startedAt !== lastStart) {
+        lastStart = s.startedAt // not again when a hold turns into hands-free
+        if (s.mode !== 'command') router.recordingStarted()
+      }
     },
     onResult: (r) => windows.sendToMain(IPC.evResult, r),
     archive: (job) => archive.saveJob(job),
@@ -121,6 +176,7 @@ async function boot(): Promise<void> {
   settings.onChange((cur, prev) => {
     windows.broadcast(IPC.evSettings, cur)
     if (cur.archiveDir !== prev.archiveDir || cur.archiveEnabled !== prev.archiveEnabled) conn.setExtraHint('archive', null)
+    if (cur.offlineFallback !== prev.offlineFallback || cur.offlineLanguages !== prev.offlineLanguages) offline.changed()
     if (cur.theme !== prev.theme) nativeTheme.themeSource = cur.theme
     if (!SMOKE && (cur.pttKey !== prev.pttKey || cur.handsFreeShortcut !== prev.handsFreeShortcut || cur.commandShortcut !== prev.commandShortcut)) {
       hotkeys?.applySettings(cur)
@@ -135,6 +191,9 @@ async function boot(): Promise<void> {
     conn,
     recorder,
     archive,
+    offline,
+    localHistory,
+    decoder,
     windows,
     retryHook: () => hotkeys?.retryHook(),
     prepareForeignInsert: async () => {
@@ -159,6 +218,7 @@ async function boot(): Promise<void> {
     windows.isQuitting = true
     conn.stop()
     hotkeys?.stop()
+    runner.stop()
     tray.destroy()
   })
 

@@ -40,6 +40,7 @@ function loadIcon(recording: boolean): NativeImage {
 }
 
 export function statusLine(s: AppStatus): string {
+  if (s.offline) return s.connection === 'unconfigured' ? 'Dictating on this computer' : `Dictating on this computer · ${s.connection === 'unreachable' ? "can't reach the server" : 'not paired'}`
   switch (s.connection) {
     case 'connected':
       return `Connected · ${hostPort(s.serverUrl)}`
@@ -67,7 +68,7 @@ function tooltip(s: AppStatus): string {
     case 'error':
       return `WisprRam — ${s.rec.message}`
     default:
-      return s.connection === 'connected' ? 'WisprRam — ready' : `WisprRam — ${statusLine(s)}`
+      return s.connection === 'connected' || s.offline ? 'WisprRam — ready' : `WisprRam — ${statusLine(s)}`
   }
 }
 

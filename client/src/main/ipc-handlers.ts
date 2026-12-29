@@ -2,18 +2,21 @@
 // (also used by the smoke test); `registerIpc` wires it into ipcMain with sender validation.
 import { app, clipboard, dialog, ipcMain, shell, type IpcMainInvokeEvent, type OpenDialogOptions } from 'electron'
 import { existsSync } from 'node:fs'
-import type { DictionaryInput, HistoryQuery, ServerSettings, SnippetInput } from '@shared/api'
+import type { DictionaryInput, HistoryPage, HistoryQuery, ServerSettings, SnippetInput } from '@shared/api'
 import { IPC, type AppInfo, type ArchiveEntry, type PermissionKind } from '@shared/ipc'
 import type { ClientSettings } from '@shared/settings'
 import type { ApiClient } from './api-client'
 import { isValidHistoryId, type ArchiveService } from './archive-service'
 import type { ConnectionMonitor } from './connection'
 import { log } from './log'
+import type { OverlayDecoder } from './offline/decoder'
+import { isLocalId, mergedHistory, type LocalHistory } from './offline/local-history'
+import type { OfflineService } from './offline/service'
 import { insertText } from './paste'
 import { getPermissions, openPermissionSettings, requestPermission } from './permissions'
 import type { Recorder } from './recorder'
 import type { SettingsStore, SettingsPatch } from './settings-store'
-import { ApiError, describeError } from './url'
+import { ApiError, classifyError, describeError } from './url'
 import type { Windows } from './windows'
 
 export interface IpcContext {
@@ -22,6 +25,9 @@ export interface IpcContext {
   conn: ConnectionMonitor
   recorder: Recorder
   archive: ArchiveService
+  offline: OfflineService
+  localHistory: LocalHistory
+  decoder: OverlayDecoder
   windows: Windows
   retryHook(): void
   /** app.hide() etc. before re-inserting text from the UI */
@@ -77,9 +83,30 @@ export function createHandlers(c: IpcContext): Record<string, Handler> {
       }
     },
 
-    [IPC.historyList]: (q?: HistoryQuery) => wrap(() => c.api.historyList(q)),
-    [IPC.historyRemove]: (id: string) => wrap(() => c.api.historyRemove(id)),
-    [IPC.historyClear]: () => wrap(() => c.api.historyClear()),
+    [IPC.historyList]: (q: HistoryQuery = {}) =>
+      wrap(async (): Promise<HistoryPage> => {
+        const local = c.localHistory.list(q.q)
+        const { connection, offline } = c.conn.getStatus()
+        const onlyLocal = (): HistoryPage => {
+          const offset = q.offset ?? 0
+          return { items: local.slice(offset, offset + (q.limit ?? 50)), total: local.length, local_only: true }
+        }
+        // Without a server the items on this computer are all there is; don't wait for a connection to time out.
+        if (offline && (local.length || connection === 'unconfigured')) return onlyLocal()
+        try {
+          return await mergedHistory(q, local, (s) => c.api.historyList(s))
+        } catch (err) {
+          if (local.length && classifyError(err) !== 'server') return onlyLocal()
+          throw err
+        }
+      }),
+    [IPC.historyRemove]: (id: string) => wrap(async () => (isLocalId(id) ? c.localHistory.remove(id) : c.api.historyRemove(id))),
+    [IPC.historyClear]: () =>
+      wrap(async () => {
+        // Server first: if that fails nothing is lost and the user sees why. Offline there is only the local part.
+        if (!c.conn.getStatus().offline) await c.api.historyClear()
+        c.localHistory.clear()
+      }),
 
     [IPC.historyAudio]: async (id: string) => {
       if (!isValidHistoryId(id)) throw new Error('Invalid history item')
@@ -127,6 +154,11 @@ export function createHandlers(c: IpcContext): Record<string, Handler> {
     [IPC.archiveRecent]: (limit?: number): Promise<ArchiveEntry[]> =>
       c.archive.recent(typeof limit === 'number' && Number.isFinite(limit) ? Math.max(1, Math.min(Math.floor(limit), 200)) : 20),
 
+    [IPC.offlineStatus]: () => c.offline.status(),
+    [IPC.offlineInstall]: (code: string) => c.offline.install(String(code)),
+    [IPC.offlineCancel]: (code: string) => c.offline.cancel(String(code)),
+    [IPC.offlineRemove]: (code: string) => c.offline.remove(String(code)),
+
     [IPC.dictList]: () => wrap(() => c.api.dictionaryList()),
     [IPC.dictAdd]: (e: DictionaryInput) => wrap(() => c.api.dictionaryAdd(e)),
     [IPC.dictUpdate]: (id: string, e: DictionaryInput) => wrap(() => c.api.dictionaryUpdate(id, e)),
@@ -160,7 +192,8 @@ export function createHandlers(c: IpcContext): Record<string, Handler> {
       const ab = data instanceof ArrayBuffer ? data : (data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer)
       return c.recorder.onAudio(ab, String(mimeType || 'audio/webm'), Number(durationMs) || 0)
     },
-    [IPC.recError]: (message: string) => c.recorder.onCaptureError(String(message ?? ''))
+    [IPC.recError]: (message: string) => c.recorder.onCaptureError(String(message ?? '')),
+    [IPC.recDecoded]: (id: number, pcm: ArrayBuffer | Uint8Array | null, error?: string) => c.decoder.done(Number(id), pcm, error)
   }
 }
 
@@ -168,7 +201,7 @@ function assertKind(kind: unknown): asserts kind is PermissionKind {
   if (!PERMISSION_KINDS.includes(kind as PermissionKind)) throw new Error('Unknown permission')
 }
 
-const OVERLAY_ONLY = new Set<string>([IPC.recAudio, IPC.recError])
+const OVERLAY_ONLY = new Set<string>([IPC.recAudio, IPC.recError, IPC.recDecoded])
 
 export function registerIpc(c: IpcContext, handlers = createHandlers(c)): void {
   for (const [channel, fn] of Object.entries(handlers)) {

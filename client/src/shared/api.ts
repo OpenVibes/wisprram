@@ -62,6 +62,8 @@ export interface DictationResult {
   style?: Style
   /** true when the server kept the audio (ServerSettings.save_audio) */
   has_audio?: boolean
+  /** v0.3: transcribed by the model on this device, without the server (set by the client) */
+  offline?: boolean
 }
 
 export interface CommandOptions {
@@ -101,6 +103,8 @@ export interface HistoryItem {
 export interface HistoryPage {
   items: HistoryItem[]
   total: number
+  /** v0.3: the server could not be reached; these are only the items kept on this device (set by the client) */
+  local_only?: boolean
 }
 
 export interface HistoryQuery {

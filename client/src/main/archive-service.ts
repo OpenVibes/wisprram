@@ -168,7 +168,8 @@ export class ArchiveService {
     const timings = r?.timings
     const meta: Record<string, unknown> = {
       source: 'auto',
-      history_id: r?.id ?? null,
+      history_id: dict?.offline ? null : (r?.id ?? null),
+      offline: dict?.offline ?? false,
       created_at: created.toISOString(),
       kind: job.kind,
       mode: job.mode,
@@ -200,7 +201,7 @@ export class ArchiveService {
         audioMs: meta['audio_ms']
       }
     }
-    if (r?.id) w.historyId = r.id
+    if (r?.id) w.historyId = r.id // for an offline dictation the id of its item in the local history
     if (job.error) w.error = job.error
     if (r) {
       w.transcript = dict ? dict.raw_text : (cmd?.instruction ?? '')

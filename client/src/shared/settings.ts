@@ -37,6 +37,12 @@ export interface ClientSettings {
   archiveTranscript?: boolean
   archiveOutput?: boolean
   archiveMeta?: boolean
+
+  // v0.3 — Offline dictation: a small speech model on THIS device, used when the server can't be reached
+  /** default true */
+  offlineFallback?: boolean
+  /** languages to listen for offline (codes from offline-catalog.ts), the main one first */
+  offlineLanguages?: string[]
 }
 
 export function defaultSettings(platform: string): ClientSettings {
@@ -62,6 +68,8 @@ export function defaultSettings(platform: string): ClientSettings {
     archiveAudio: true,
     archiveTranscript: true,
     archiveOutput: true,
-    archiveMeta: true
+    archiveMeta: true,
+    offlineFallback: true,
+    offlineLanguages: ['en']
   }
 }

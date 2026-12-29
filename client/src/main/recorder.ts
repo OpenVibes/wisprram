@@ -191,6 +191,7 @@ export class Recorder {
       const audio = new Blob([data], { type: job.audio.mimeType })
       let text: string
       let words: number
+      let offline = false
       if (mode === 'command') {
         const opts: CommandOptions = { selected_text: this.selection }
         if (app) opts.app = app
@@ -209,6 +210,7 @@ export class Recorder {
         this.d.onResult(r)
         text = r.text
         words = r.word_count ?? countWords(r.text)
+        offline = r.offline === true
       }
       if (!text || !text.trim()) {
         archive()
@@ -224,7 +226,7 @@ export class Recorder {
         return
       }
       this.phase = 'idle'
-      this.emit({ phase: 'done', mode, text, words })
+      this.emit({ phase: 'done', mode, text, words, ...(offline ? { offline } : {}) })
       this.armFlash(DONE_SHOW_MS)
     } catch (err) {
       if (s !== this.session) return // cancelled

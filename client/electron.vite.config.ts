@@ -4,7 +4,16 @@ import react from '@vitejs/plugin-react'
 
 export default defineConfig({
   main: {
-    build: { externalizeDeps: true },
+    build: {
+      externalizeDeps: true,
+      rollupOptions: {
+        input: {
+          index: resolve(__dirname, 'src/main/index.ts'),
+          // its own file: loaded as a worker thread (src/main/offline/runner.ts)
+          'offline-worker': resolve(__dirname, 'src/main/offline/worker.ts')
+        }
+      }
+    },
     resolve: { alias: { '@shared': resolve(__dirname, 'src/shared') } }
   },
   preload: {

@@ -27,7 +27,7 @@ export type RecState =
   | { phase: 'idle' }
   | { phase: 'recording'; mode: RecMode; startedAt: number }
   | { phase: 'processing'; mode: RecMode }
-  | { phase: 'done'; mode: RecMode; text: string; words: number }
+  | { phase: 'done'; mode: RecMode; text: string; words: number; /** v0.3: made without the server */ offline?: boolean }
   | { phase: 'error'; message: string }
 
 export interface AppStatus {
@@ -37,6 +37,36 @@ export interface AppStatus {
   rec: RecState
   /** Human hint when connection is not 'connected' */
   hint?: string
+  /** v0.3: a dictation right now would be transcribed on this device instead of the server */
+  offline?: boolean
+}
+
+/** v0.3 — one language the offline model can learn to hear */
+export interface OfflineLanguage {
+  code: string
+  name: string
+  /** on the user's list */
+  chosen: boolean
+  /** its model is on this device */
+  installed: boolean
+  /** ships inside the app, so it can't be deleted */
+  builtIn: boolean
+  /** what adding it would still download; 0 when nothing */
+  downloadBytes: number
+  /** 0..1 while downloading */
+  progress?: number
+  /** why the last download failed */
+  error?: string
+}
+
+export interface OfflineStatus {
+  /** false when this build has no offline engine */
+  supported: boolean
+  /** switched on and at least one chosen language is installed */
+  ready: boolean
+  /** space the downloaded models take */
+  diskBytes: number
+  languages: OfflineLanguage[]
 }
 
 export type PermissionKind = 'microphone' | 'accessibility' | 'input-monitoring'
@@ -117,6 +147,16 @@ export interface WisprramBridge {
     /** Fired after each automatic or manual save */
     onSaved(cb: (e: ArchiveEntry) => void): () => void
   }
+  /** v0.3 — Offline dictation on this device (see ClientSettings.offline*) */
+  offline?: {
+    status(): Promise<OfflineStatus>
+    onStatus(cb: (s: OfflineStatus) => void): () => void
+    /** Adds a language, downloading its model first when needed. Resolves when it is ready (or was cancelled). */
+    install(code: string): Promise<void>
+    cancel(code: string): Promise<void>
+    /** Takes a language off the list and deletes its model unless another chosen language uses it. */
+    remove(code: string): Promise<void>
+  }
   dictionary: {
     list(): Promise<DictionaryEntry[]>
     add(e: DictionaryInput): Promise<DictionaryEntry>
@@ -157,6 +197,10 @@ export interface WisprramBridge {
     /** Complete recording as webm/opus (or wav) bytes */
     sendAudio(data: ArrayBuffer, mimeType: string, durationMs: number): Promise<void>
     sendCaptureError(message: string): Promise<void>
+    /** v0.3: main asks the overlay to decode a recording for the offline model… */
+    onDecode?(cb: (id: number, audio: ArrayBuffer, mimeType: string) => void): () => void
+    /** …and gets 16 kHz mono Float32 samples back, or null and the reason */
+    sendDecoded?(id: number, pcm: ArrayBuffer | null, error?: string): Promise<void>
     /** Overlay subscribes to drive the pill UI */
     onRecState(cb: (s: RecState) => void): () => void
   }
@@ -196,6 +240,12 @@ export const IPC = {
   archiveRecent: 'archive:recent',
   evArchiveSaved: 'ev:archive-saved',
 
+  offlineStatus: 'offline:status',
+  offlineInstall: 'offline:install',
+  offlineCancel: 'offline:cancel',
+  offlineRemove: 'offline:remove',
+  evOffline: 'ev:offline',
+
   dictList: 'dictionary:list',
   dictAdd: 'dictionary:add',
   dictUpdate: 'dictionary:update',
@@ -221,7 +271,9 @@ export const IPC = {
   evRecCancel: 'ev:rec-cancel',
   evRecState: 'ev:rec-state',
   recAudio: 'rec:audio',
-  recError: 'rec:error'
+  recError: 'rec:error',
+  evRecDecode: 'ev:rec-decode',
+  recDecoded: 'rec:decoded'
 } as const
 
 declare global {

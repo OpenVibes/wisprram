@@ -104,9 +104,9 @@ export class ApiClient {
   }
 
   // ---- unauthenticated ---------------------------------------------------------------------------
-  health(baseUrl?: string): Promise<Health> {
+  health(baseUrl?: string, timeoutMs = HEALTH_TIMEOUT_MS): Promise<Health> {
     const config = baseUrl ? { baseUrl, token: null } : undefined
-    return this.request<Health>('GET', '/health', { auth: false, timeoutMs: HEALTH_TIMEOUT_MS, ...(config ? { config } : {}) })
+    return this.request<Health>('GET', '/health', { auth: false, timeoutMs, ...(config ? { config } : {}) })
   }
 
   async pairWithCode(baseUrl: string, code: string, clientName: string): Promise<string> {

@@ -59,6 +59,13 @@ const bridge: WisprramBridge = {
     recent: (limit) => invoke(IPC.archiveRecent, limit),
     onSaved: (cb) => on(IPC.evArchiveSaved, cb)
   },
+  offline: {
+    status: () => invoke(IPC.offlineStatus),
+    onStatus: (cb) => on(IPC.evOffline, cb),
+    install: (code) => invoke(IPC.offlineInstall, code),
+    cancel: (code) => invoke(IPC.offlineCancel, code),
+    remove: (code) => invoke(IPC.offlineRemove, code)
+  },
   dictionary: {
     list: () => invoke(IPC.dictList),
     add: (e) => invoke(IPC.dictAdd, e),
@@ -92,6 +99,8 @@ const bridge: WisprramBridge = {
     onCancel: (cb) => on(IPC.evRecCancel, cb),
     sendAudio: (data, mimeType, durationMs) => invoke(IPC.recAudio, data, mimeType, durationMs),
     sendCaptureError: (message) => invoke(IPC.recError, message),
+    onDecode: (cb) => on(IPC.evRecDecode, cb),
+    sendDecoded: (id, pcm, error) => invoke(IPC.recDecoded, id, pcm, error),
     onRecState: (cb) => on(IPC.evRecState, cb)
   }
 }

@@ -5,6 +5,7 @@ import { Icon } from '../components/Icon'
 import { formatTimer } from '../lib/format'
 import { isMocked } from '../mock/install'
 import { Capture } from './capture'
+import { decodeToPcm } from './decode'
 import { cueForTransition, pillMessage } from './phase'
 import { SoundPlayer } from './sounds'
 import { Waveform } from './Waveform'
@@ -39,10 +40,16 @@ export function Overlay(): React.JSX.Element {
     const offs = [
       b.recorder.onStart((o) => void cap.start(o)),
       b.recorder.onStop(() => void cap.stop()),
-      b.recorder.onCancel(() => void cap.cancel())
+      b.recorder.onCancel(() => void cap.cancel()),
+      b.recorder.onDecode?.((id, audio) => {
+        decodeToPcm(audio).then(
+          (pcm) => b.recorder.sendDecoded?.(id, pcm),
+          (e: unknown) => b.recorder.sendDecoded?.(id, null, e instanceof Error ? e.message : String(e))
+        )
+      })
     ]
     return () => {
-      offs.forEach((f) => f())
+      offs.forEach((f) => f?.())
       void cap.dispose()
       captureRef.current = null
     }
@@ -82,6 +89,7 @@ export function Overlay(): React.JSX.Element {
       command: { phase: 'recording', mode: 'command', startedAt: Date.now() - 2000 },
       processing: { phase: 'processing', mode: 'ptt' },
       done: { phase: 'done', mode: 'ptt', text: 'hello', words: 14 },
+      offline: { phase: 'done', mode: 'ptt', text: 'hello', words: 14, offline: true },
       error: { phase: 'error', message: 'Microphone access was denied. Allow it in system settings.' }
     }
     if (states[h]) m.setRec(states[h])
@@ -156,6 +164,7 @@ function Pill({ state, visible, getLevel }: { state: RecState; visible: boolean;
             <Icon name="check" size={14} strokeWidth={2.6} />
           </span>
           <span className="label">{state.mode === 'command' ? 'Done' : `${state.words} ${state.words === 1 ? 'word' : 'words'}`}</span>
+          {state.offline && <span className="label where">on this computer</span>}
         </>
       )}
       {state.phase === 'error' && (

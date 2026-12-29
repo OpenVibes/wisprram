@@ -9,3 +9,10 @@ __pycache__/
 data/
 *.log
 .DS_Store
+
+# Offline speech models: fetched by client/scripts/fetch-offline-models.mjs
+client/resources/offline/*.tzf
+client/resources/offline/*.onnx
+client/resources/offline/*.bin
+client/resources/offline/*.tpar
+client/resources/offline/*.part

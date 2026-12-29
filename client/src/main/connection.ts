@@ -15,6 +15,7 @@ export class ConnectionMonitor {
   private hint: string | undefined
   private rec: RecState = { phase: 'idle' }
   private extraHints = new Map<string, string>()
+  private offlineReady = false
   private authVerified = false
   private timer: ReturnType<typeof setInterval> | null = null
   private inflight: Promise<AppStatus> | null = null
@@ -60,6 +61,7 @@ export class ConnectionMonitor {
     const status: AppStatus = { connection: this.connection, health: this.health, serverUrl: s.serverUrl, rec: this.rec }
     const hint = this.hint ?? [...this.extraHints.values()].join(' ')
     if (hint) status.hint = hint
+    if (this.offlineReady && this.connection !== 'connected' && this.connection !== 'connecting') status.offline = true
     return status
   }
 
@@ -72,6 +74,13 @@ export class ConnectionMonitor {
   setExtraHint(key: string, text: string | null): void {
     if (text) this.extraHints.set(key, text)
     else this.extraHints.delete(key)
+    this.emit()
+  }
+
+  /** The model on this device could take over (see offline/service.ts). */
+  setOfflineReady(ready: boolean): void {
+    if (ready === this.offlineReady) return
+    this.offlineReady = ready
     this.emit()
   }
 
