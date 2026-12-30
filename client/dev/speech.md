@@ -1,0 +1,1 @@
+`speech.webm` is one sentence from the English test set of [FLEURS](https://huggingface.co/datasets/google/fleurs) (Google, CC BY 4.0), converted to WebM/Opus. `try-packaged.mjs` dictates it to the packaged app.

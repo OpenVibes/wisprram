@@ -35,9 +35,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: macOS arm64, os: macos-14, args: "--mac --arm64", artifact: dist-mac }
-          - { name: Windows x64, os: windows-latest, args: "--win --x64", artifact: dist-win }
-          - { name: Linux x64, os: ubuntu-latest, args: "--linux --x64", artifact: dist-linux }
+          - { name: macOS arm64, os: macos-latest, args: "--mac --arm64", try: "node dev/try-packaged.mjs", artifact: dist-mac }
+          - { name: Windows x64, os: windows-latest, args: "--win --x64", try: "node dev/try-packaged.mjs", artifact: dist-win }
+          - { name: Linux x64, os: ubuntu-latest, args: "--linux --x64", try: "xvfb-run -a node dev/try-packaged.mjs --no-sandbox", artifact: dist-linux }
     defaults:
       run:
         working-directory: client
@@ -54,6 +54,9 @@ jobs:
       - run: npx electron-vite build
       - name: Package
         run: npx electron-builder ${{ matrix.args }} --publish never
+      # The packaged app tests itself, also with no server: a real recording has to come out as text.
+      - name: Try the packaged app
+        run: ${{ matrix.try }}
       - name: List artifacts
         run: ls -lh release/*/
       - uses: actions/upload-artifact@v4
