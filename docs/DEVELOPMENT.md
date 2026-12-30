@@ -124,7 +124,7 @@ To test it in the real app, start `client/dev/mock-server.mjs` and run the app w
 
 ### Icons
 
-All icons come from the logo artwork in `client/build/logo-source.png`. `client/build/make-icons.py` (needs Pillow and numpy) separates the wave mark from its background and writes the app icon (`client/build/icon.png`, 1024 px), the tray icons in `client/resources/tray/`, the sidebar mark `client/src/renderer/src/assets/logo-mark.png` and the website's favicons and social image in `site/assets/`. Pass Figtree and Instrument Serif Italic font files as arguments to render `og.png` with the site's fonts.
+All icons come from the logo artwork in `client/build/logo-source.png`. `client/build/make-icons.py` (needs Pillow and numpy) separates the wave mark from its background and writes the app icon (`client/build/icon.png`, 1024 px), the tray icons in `client/resources/tray/`, the sidebar mark `client/src/renderer/src/assets/logo-mark.png` and the website's favicons in `site/assets/`. The picture for shared links, `site/assets/og.jpg`, is a frame of the film.
 
 ## Releasing
 
@@ -144,7 +144,14 @@ No signing secrets are involved. If you add code signing later, put the certific
 
 ## Landing page
 
-`site/` is static: `index.html`, `style.css`, `app.js`, `config.js` and `assets/`. There is no build step. Preview it with any static server:
+`site/` is static and has no build step:
+
+- `index.html`, `assets/site.css`: the page. It is complete without JavaScript: `images/story/` holds a still of every step.
+- `main.js`, `story.js`, `tiles.js`: downloads, the scroll story, the feature tiles.
+- `scene/`: the 3D memory stick and server, built in code. The product film uses the same files. `vendor/three.js` is a trimmed three.js.
+- `assets/wisprram-film.mp4` and `assets/film-poster.jpg`: the film.
+
+Preview it with any static server:
 
 ```bash
 cd site && python3 -m http.server 8000
@@ -152,7 +159,7 @@ cd site && python3 -m http.server 8000
 
 The GitHub owner and repository are set in **one place**, `site/config.js`; the download buttons, GitHub links and star button read it. The workflow [`pages.yml`](../.github/workflows/pages.yml) deploys the folder to GitHub Pages on pushes to `main` that touch `site/`.
 
-Screenshots in `site/assets/` and `docs/images/` come from the mock UI (`npm run ui:mock`) captured with headless Chrome, for example:
+Screenshots in `site/images/screens/` and `docs/images/` come from the mock UI (`npm run ui:mock`) captured with headless Chrome, for example:
 
 ```bash
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \

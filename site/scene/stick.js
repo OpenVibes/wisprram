@@ -67,7 +67,7 @@ export function makeStick(scene, mark, langs) {
     /** k: 0 inside the stand, 1 all the way up. gone: 0 to 1, torn off and away. */
     paper(n, map, k, gone = 0, sway = 0) {
       const { g, f } = papers[n]; g.visible = k > 0.005 && gone < 1; if (!g.visible) return; if (f.map !== map) { f.map = map; f.needsUpdate = true; }
-      g.position.set(gone * 3.5, SLOT[1] - 1.5 + 3.0 * k + gone * 7, SLOT[2] - gone * 4); g.rotation.set(-0.06 * k + sway + gone * 0.8, 0, gone * -0.5);
+      g.position.set(gone * 1.4, SLOT[1] - 1.5 + 3.0 * k + gone * 9.5, SLOT[2] + gone * 1.6); g.rotation.set(-0.06 * k + sway - gone * 0.4, 0, gone * -0.32);
     },
   };
 }

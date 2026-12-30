@@ -41,16 +41,16 @@ A 3 second dictation comes back in about **0.4 seconds** on a laptop GPU. No sub
 
 <p align="center">
   <a href="https://wisprram.servewell.site/#film">
-    <img src="docs/images/film.jpg" alt="Watch WisprRam in one minute: a still from the product film, with a Play the film button" width="860">
+    <img src="docs/images/film.jpg" alt="Watch WisprRam in thirty seconds: a still from the product film, with a Play the film button" width="860">
   </a>
   <br>
-  <a href="https://wisprram.servewell.site/#film"><strong>Watch WisprRam in one minute</strong></a> (music only, no narration)
+  <a href="https://wisprram.servewell.site/#film"><strong>Watch WisprRam in thirty seconds</strong></a> (music only)
 </p>
 
 ## Features
 
 - **Push-to-talk anywhere.** Hold a key, talk, release; the text is typed into the focused app. Double-tap to lock hands-free.
-- **Works without the server.** When your server can't be reached, a small speech model on your computer takes over by itself. English is ready after installing, 74 more languages are one download each. [Details](docs/OFFLINE.md).
+- **Works without the server.** When your server can't be reached, a small speech model on your computer takes over by itself. English, Spanish, Italian and Portuguese come with the app, 71 more languages are one download away. [Details](docs/OFFLINE.md).
 - **AI cleanup.** Removes "um" and "uh", resolves self-corrections ("at 4, no, 5" becomes "at 5"), adds punctuation, handles spoken commands like "new line", turns spoken lists into lists. Levels `none`, `light`, `full`.
 - **Writing styles.** Formal, casual or very casual, with per-app overrides (formal in Mail, very casual in Messages).
 - **Command mode.** Select text, press a shortcut and say "make this more polite" or "translate to Spanish". The selection is replaced.

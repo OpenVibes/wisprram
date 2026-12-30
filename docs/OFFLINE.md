@@ -9,7 +9,7 @@ This works in the app from version 0.3.0 on macOS, Windows and Linux. The server
 | | With your server | Offline |
 |---|---|---|
 | Speech to text with punctuation | yes | yes |
-| Languages | about 100 | 75, each one a download of 30 to 40 MB |
+| Languages | about 100 | 75: four come with the app, the others are downloads of 30 to 40 MB |
 | "um", "uh" and spoken commands such as "new line" | yes | English only |
 | AI cleanup, writing styles | yes | no ("very casual" still drops the last full stop) |
 | Dictionary and snippets | yes | no |
@@ -20,6 +20,8 @@ This works in the app from version 0.3.0 on macOS, Windows and Linux. The server
 Expect a few more wrong words than with the server's large model, above all in names and in noisy rooms.
 
 ## Settings, Offline
+
+<img src="images/offline.png" alt="Settings, Offline: the switch, and English, Hindi and Tamil ready on this Mac" width="760">
 
 - **Keep dictating without the server.** On by default. Switch it off to get an error instead, as before 0.3.0.
 - **Languages on this computer.** English is ready after installing. Spanish, Italian and Portuguese come with it: add them without a download. Any other language is downloaded once, checked against a known SHA-256 and kept in the app's data folder.

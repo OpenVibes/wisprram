@@ -8,7 +8,7 @@ import { makeRoom, shadowsWork, studio } from "./light.js";
 export const END = 7;
 export const REST = { top: 0, say: 1.12, server: 2.42, gone: 3.32, small: 4.42, pack: 5.36, back: 6.75 };
 export const U = { drop: [1.22, 1.5], there: [1.62, 1.92], crumbs: 1.9, home: [2.08, 2.28], slip1: [2.24, 2.4], out: [2.78, 3.02], talk: [3.74, 4.12], slip2: [4.16, 4.34], chips: 4.86, plug: [5.98, 6.2] };
-export const LANGS = [["EN", "English"], ["हि", "Hindi"], ["ES", "Spanish"], ["日本", "Japanese"]];
+export const LANGS = [["EN", "English"], ["हि", "Hindi"], ["FR", "French"], ["日本", "Japanese"]];
 export const WORDS = ["um", "so", "let’s meet", "at four", "no", "at five", "uh", "at the bakery"];
 /** What the visitor's own key presses write. */
 export const LINES = ["Running five minutes late. Save me a seat.", "Can you send the slides before lunch?", "Thursday works. Let’s say ten.", "Please don’t water the cactus. I mean it.", "Cake is in the fridge. Act surprised.", "It builds. I’m going home."];

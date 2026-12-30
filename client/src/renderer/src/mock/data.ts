@@ -6,7 +6,7 @@ export const MOCK_HEALTH: Health = {
   version: '0.1.0',
   stt: { model: 'large-v3-turbo', device: 'cuda', loaded: true },
   llm: { provider: 'ollama', model: 'qwen2.5:3b', reachable: true },
-  gpu: { name: 'NVIDIA laptop GPU', mem_used_mb: 4120, mem_total_mb: 8188 }
+  gpu: { name: 'NVIDIA laptop GPU', mem_used_mb: 4120, mem_total_mb: 12288 }
 }
 
 export const MOCK_SERVER_SETTINGS: ServerSettings = {

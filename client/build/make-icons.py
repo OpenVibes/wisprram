@@ -7,21 +7,17 @@ rounded square. We extract the wave mark (separated from the gradient background
   client/resources/icon.png             512   runtime app icon
   client/resources/tray/*               menu-bar / tray icons (template + colour, @1x/@2x)
   client/src/renderer/src/assets/logo-mark.png   transparent wave mark for the app sidebar
-  site/assets/{favicon-32,favicon,icon-512,apple-touch-icon,og}.png
-Run:  uv run --with pillow --with numpy python client/build/make-icons.py [Figtree.ttf] [InstrumentSerif-Italic.ttf]
-      (the two fonts are only used for site/assets/og.png; see FONT_* below)
+  site/assets/{favicon-32,favicon,icon-512,apple-touch-icon}.png
+Run:  uv run --with pillow --with numpy python client/build/make-icons.py
 """
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "client/build/logo-source.png"
-FONT_SANS = Path(sys.argv[1]) if len(sys.argv) > 1 else None   # Figtree[wght].ttf (optional)
-FONT_SERIF = Path(sys.argv[2]) if len(sys.argv) > 2 else None  # InstrumentSerif-Italic.ttf (optional)
 
 BG_TOP = (20, 18, 30)        # tile gradient: near-black navy …
 BG_BOTTOM = (16, 10, 32)
@@ -117,30 +113,6 @@ def coloured(mark: Image.Image, w: int, h: int, dot: bool = False) -> Image.Imag
     return out
 
 
-def og_image(mark: Image.Image) -> Image.Image:
-    W, H = 1200, 630
-    img = tile(W, mark=None, rounded=False).resize((W, W)).crop((0, (W - H) // 2, W, (W - H) // 2 + H))
-    icon = tile(300, mark=mark)
-    img.alpha_composite(icon, (110, (H - 300) // 2))
-    d = ImageDraw.Draw(img)
-    try:
-        sans = ImageFont.truetype(str(FONT_SANS), 92) if FONT_SANS else ImageFont.load_default(92)
-        if FONT_SANS:
-            sans.set_variation_by_axes([680])
-        serif = ImageFont.truetype(str(FONT_SERIF), 76) if FONT_SERIF else ImageFont.load_default(70)
-        small = ImageFont.truetype(str(FONT_SANS), 32) if FONT_SANS else ImageFont.load_default(30)
-        if FONT_SANS:
-            small.set_variation_by_axes([450])
-    except Exception:  # pragma: no cover - fallback when fonts are missing
-        sans = serif = small = ImageFont.load_default()
-    x = 470
-    d.text((x, 168), "WisprRam", font=sans, fill=(255, 255, 255))
-    d.text((x, 290), "Wispr to your RAM.", font=serif, fill=(214, 196, 255))
-    d.text((x, 404), "Self-hosted voice dictation on your own GPU.", font=small, fill=(196, 190, 214))
-    d.text((x, 450), "macOS · Windows · Linux · open source", font=small, fill=(150, 144, 170))
-    return img.convert("RGB")
-
-
 def main() -> None:
     src = Image.open(SRC).convert("RGB")
     mark = extract_mark(src)
@@ -168,7 +140,6 @@ def main() -> None:
     save(tile(64, mark=mark, mark_width=0.82), "site/assets/favicon.png")
     save(tile(512, mark=mark), "site/assets/icon-512.png")
     save(tile(180, mark=mark, rounded=False).convert("RGB"), "site/assets/apple-touch-icon.png")
-    save(og_image(mark), "site/assets/og.png")
 
 
 if __name__ == "__main__":
