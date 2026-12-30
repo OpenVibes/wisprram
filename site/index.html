@@ -2,509 +2,199 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WisprRam – Wispr to your RAM</title>
-<meta name="description" content="Hold a key, speak, and cleaned-up text appears in any app. WisprRam is a free, open-source voice dictation tool that runs on your own GPU. Nothing leaves your network.">
-<meta name="theme-color" content="#F7F6F3" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#141312" media="(prefers-color-scheme: dark)">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WisprRam: hold a key, say it, it’s written</title>
+<meta name="description" content="WisprRam types what you say into any app. Your own server does the listening, and when it is out of reach a small model on your computer carries on. Free and open source, for macOS, Windows and Linux.">
+<meta name="theme-color" content="#b83d24">
 <link rel="canonical" href="https://wisprram.servewell.site/">
-<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
-<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="WisprRam">
-<meta property="og:title" content="WisprRam – Wispr to your RAM">
-<meta property="og:description" content="Wispr to your RAM: free, open-source voice dictation that runs on your own GPU. Hold a key, speak, and clean text appears in any app.">
-<meta property="og:url" content="https://wisprram.servewell.site/">
-<meta property="og:image" content="https://wisprram.servewell.site/assets/og.png">
+<meta property="og:title" content="WisprRam: hold a key, say it, it’s written">
+<meta property="og:description" content="Dictation on your own server. When the server is gone, a small model on your computer takes over.">
+<meta property="og:image" content="https://wisprram.servewell.site/assets/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="WisprRam: your voice, your GPU, your words">
+<meta property="og:url" content="https://wisprram.servewell.site/">
+<meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="WisprRam – Wispr to your RAM">
-<meta name="twitter:description" content="Free, open-source voice dictation that runs on your own GPU. Nothing leaves your network.">
-<meta name="twitter:image" content="https://wisprram.servewell.site/assets/og.png">
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"WisprRam","applicationCategory":"ProductivityApplication","operatingSystem":"macOS, Windows, Linux","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/licenses/MIT","description":"Self-hosted, open-source voice dictation that runs on your own GPU."}
-</script>
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="assets/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<script src="boot.js"></script>
+<script src="config.js"></script>
+<link rel="stylesheet" href="assets/site.css">
+<script type="module" src="main.js"></script>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <defs>
-    <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></symbol>
-    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9L11 3Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></symbol>
-    <symbol id="i-prompt" viewBox="0 0 24 24"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></symbol>
-    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></symbol>
-    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 2l10 5-10 5L2 7l10-5Z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></symbol>
-    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
-    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
-    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
-    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8Z"/></symbol>
-    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol>
-    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
-    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
-    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
-    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M8.5 5.6v12.8a.9.9 0 0 0 1.37.77l10.4-6.4a.9.9 0 0 0 0-1.54L9.87 4.83a.9.9 0 0 0-1.37.77Z"/></symbol>
-    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v12M6 11l6 6 6-6M5 21h14"/></symbol>
-    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21l1.2-6.9-5-4.9 6.9-1L12 2Z"/></symbol>
-    <symbol id="i-gh" viewBox="0 0 16 16"><path fill="currentColor" stroke="none" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol>
-  </defs>
-</svg>
-
-<a class="skip" href="#main">Skip to content</a>
-
-<header class="nav" id="top">
-  <div class="wrap nav-in">
-    <a class="brand" href="#top" aria-label="WisprRam home">
-      <img src="assets/favicon.png" width="30" height="30" alt="" decoding="async">
-      <span>WisprRam</span>
-    </a>
-    <nav class="nav-links" aria-label="Primary">
-      <a href="#film">Film</a>
-      <a href="#features">Features</a>
-      <a href="#how">How it works</a>
-      <a href="#setup">Setup</a>
-      <a href="#faq">FAQ</a>
-      <a data-gh="/tree/main/docs" href="#" rel="noopener">Docs</a>
-    </nav>
-    <a class="btn btn-ghost btn-sm stars" data-gh="" href="#" rel="noopener" aria-label="Star WisprRam on GitHub">
-      <svg class="ic" aria-hidden="true"><use href="#i-gh"/></svg>
-      <span>Star</span><b id="star-count" hidden></b>
-    </a>
-  </div>
+<a class="skip" href="#try">Skip the story</a>
+<header class="nav">
+  <a class="brand" href="#top"><img src="assets/favicon.png" alt="" width="34" height="34">WisprRam</a>
+  <nav aria-label="Main">
+    <a class="wide" href="#keys">The keys</a>
+    <a class="wide" href="#film">Film</a>
+    <a class="icon" href="https://github.com/OpenVibes/wisprram" aria-label="WisprRam on GitHub"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 .7a11.5 11.5 0 0 0-3.64 22.4c.58.1.79-.25.79-.55v-2.1c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.5 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.55A11.5 11.5 0 0 0 12 .7Z"/></svg></a>
+    <a class="nav-cta" href="#setup">Download</a>
+  </nav>
 </header>
 
 <main id="main">
-
-<!-- ================================================================ HERO -->
-<section class="hero wrap" aria-labelledby="hero-title">
-  <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Free · open source · self-hosted</p>
-  <h1 id="hero-title">Wispr to your <em>RAM.</em></h1>
-  <p class="hero-tag">Your voice, your GPU, your words.</p>
-  <p class="lead">Hold a key, speak, and clean text appears in any app. WisprRam runs speech recognition and cleanup on a machine you own, so your voice never leaves your network.</p>
-
-  <div class="cta" id="cta">
-    <a class="btn btn-primary btn-lg" id="dl-primary" data-gh="/releases/latest" href="#" rel="noopener">
-      <svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>
-      <span id="dl-primary-label">Download WisprRam</span>
-    </a>
-    <a class="btn btn-secondary btn-lg" href="#setup">Self-host the server</a>
-  </div>
-  <p class="cta-note" id="dl-note">macOS, Windows and Linux · MIT licensed · <a href="#download">Other platforms</a></p>
-
-  <div class="demo" id="demo" role="img" aria-label="Animated demo: a small black recording pill shows a waveform while someone speaks; the cleaned-up sentence then types itself into an email.">
-    <div class="win" aria-hidden="true">
-      <div class="win-bar">
-        <span class="tl r"></span><span class="tl y"></span><span class="tl g"></span>
-        <span class="win-title" id="demo-title">Mail · New message</span>
-      </div>
-      <div class="win-body">
-        <div class="field"><span>To</span><span>sam@example.com</span></div>
-        <div class="field"><span>Subject</span><span id="demo-subject">Quick question</span></div>
-        <p class="editor" id="demo-editor"><span id="demo-text"></span><i class="caret"></i></p>
-      </div>
+<section class="story" id="top" aria-label="WisprRam, the short story">
+  <div class="stage">
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <div class="hero">
+      <h1><span>Hold a key.</span> <span>Say it.</span> <span><em>It’s written.</em></span></h1>
+      <p class="lede">WisprRam types what you say into any app. Your own server does the listening. When it’s out of reach, a small model on your computer carries on.</p>
+      <div class="actions"><a class="btn" href="https://github.com/OpenVibes/wisprram/releases/latest" data-get="main"><span>Download</span></a><a class="quiet" href="#film">Watch the film</a></div>
+      <p class="hint"><span id="counted" aria-live="polite">Go on, hold the big key.</span> <button type="button" id="hold">Hold it for me</button></p>
+      <img class="still" src="images/story/top.webp" width="1100" height="900" alt="A violet memory stick on a stand, with one big black key in the middle. A slip of paper with words comes out of the top. Behind it stands an ivory server with two round lamps.">
     </div>
-    <div class="heard" id="demo-heard" aria-hidden="true"><span>You said</span><q id="demo-said"></q></div>
-    <div class="pill" id="demo-pill" data-state="idle" aria-hidden="true">
-      <span class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-    </div>
-  </div>
-</section>
-
-<!-- ================================================================ NUMBERS -->
-<section class="wrap stats" aria-label="At a glance">
-  <div class="stat"><b>0.43<small>s</small></b><span>for a 3 second dictation on a laptop GPU</span></div>
-  <div class="stat"><b>0<small> bytes</small></b><span>sent to anyone but your own server</span></div>
-  <div class="stat"><b>4.4<small> GB</small></b><span>of VRAM for both models; fits an 8 GB card</span></div>
-  <div class="stat"><b>MIT</b><span>free forever, no account, no subscription</span></div>
-</section>
-
-<!-- ================================================================ FILM -->
-<section class="wrap section film" id="film" aria-labelledby="film-title">
-  <h2 id="film-title" class="h2">WisprRam in <em>one minute.</em></h2>
-  <p class="sub">Hold, speak, release. Watch a sentence clean itself up, then follow your voice to the only place it goes: your own GPU.</p>
-  <figure class="film-frame">
-    <video id="film-video" controls playsinline preload="none" poster="assets/film-poster.webp" width="1920" height="1080" aria-label="The WisprRam product film. One minute, music only, no narration.">
-      <source src="assets/wisprram-film.mp4" type="video/mp4">
-      <a href="assets/wisprram-film.mp4">Download the film (MP4, 9 MB)</a>
-    </video>
-    <button class="film-play" id="film-play" type="button" hidden>
-      <span class="disc" aria-hidden="true"><svg class="ic"><use href="#i-play"/></svg></span>
-      <span>Play the film<small>1 min · music, no narration</small></span>
-    </button>
-  </figure>
-</section>
-
-<!-- ================================================================ FEATURES -->
-<section class="wrap section" id="features" aria-labelledby="features-title">
-  <h2 id="features-title" class="h2">Everything you expect from a <em>modern</em> dictation tool.</h2>
-  <p class="sub">And one thing you do not: someone else's server.</p>
-
-  <div class="grid">
-    <article class="card">
-      <span class="ico"><svg class="ic"><use href="#i-mic"/></svg></span>
-      <h3>Push-to-talk, anywhere</h3>
-      <p>Hold <kbd>Right Option</kbd> or <kbd>Right Ctrl</kbd>, talk, let go. The text is typed into whatever app has focus. Double-tap to lock hands-free; <kbd>Esc</kbd> cancels.</p>
+    <article class="step" data-step="say">
+      <h2>Say it the way it <em>comes out.</em></h2>
+      <p>Ums, second thoughts, half sentences. Hold the key in any app, talk, and let go.</p>
+      <img class="still" src="images/story/say.webp" width="1100" height="900" loading="lazy" alt="Spoken words hang over the key: um, so, let’s meet, at four, no, at five, uh, at the bakery">
     </article>
-    <article class="card">
-      <span class="ico"><svg class="ic"><use href="#i-sparkles"/></svg></span>
-      <h3>Cleanup that gets it right</h3>
-      <p>Drops the ums and uhs, resolves self-corrections (“at 4, no, 5” becomes “at 5”), fixes punctuation, turns spoken lists into lists. Choose none, light or full.</p>
+    <article class="step" data-step="server">
+      <h2>Your server keeps the <em>good part.</em></h2>
+      <p>Whisper and a small language model run on your own PC. The ums stay behind, and “at four, no, at five” becomes five.</p>
+      <img class="still" src="images/story/server.webp" width="1100" height="900" loading="lazy" alt="The slip says: Let’s meet at five, at the bakery. The spare words lie on the floor next to the server.">
     </article>
-    <article class="card">
-      <span class="ico"><svg class="ic"><use href="#i-prompt"/></svg></span>
-      <h3>Command mode</h3>
-      <p>Select text, press <kbd>Ctrl/⌘ Shift E</kbd> and say “make this more polite” or “translate to Spanish”. The selection is replaced in place.</p>
+    <article class="step" data-step="gone">
+      <h2>Then the server’s <em>gone.</em></h2>
+      <p>The PC sleeps. The train enters a tunnel. The hotel Wi-Fi is hotel Wi-Fi. This used to end in an error message.</p>
+      <img class="still" src="images/story/gone.webp" width="1100" height="900" loading="lazy" alt="It is dark. The plug is out, and the server’s lamps are closed.">
+    </article>
+    <article class="step" data-step="small">
+      <h2>The small one <em>takes over.</em></h2>
+      <p>A speech model lives inside the app. Same key, same recording, and nothing to say twice.</p>
+      <img class="still" src="images/story/small.webp" width="1100" height="900" loading="lazy" alt="In the dark, the memory stick lights up and writes: On the train now. Start without me.">
+    </article>
+    <article class="step" data-step="pack">
+      <h2>Pack your <em>languages.</em></h2>
+      <p>English is in the box. 74 more are one download each, about 35 MB. The app hears which one you’re speaking.</p>
+      <img class="still" src="images/story/pack.webp" width="1100" height="900" loading="lazy" alt="Four language chips sit in the memory stick: English, Hindi, Spanish and Japanese">
+    </article>
+    <article class="step" data-step="back">
+      <h2>Home again? So is the <em>big one.</em></h2>
+      <p>WisprRam notices by itself and goes back to your server. You just keep talking.</p><div class="actions"><a class="btn" href="https://github.com/OpenVibes/wisprram/releases/latest" data-get="main"><span>Download</span></a><a class="quiet" href="https://github.com/OpenVibes/wisprram">Read the code</a></div>
+      <img class="still" src="images/story/back.webp" width="1100" height="900" loading="lazy" alt="The plug is back in, the lamps are on, and the next slip comes out">
     </article>
   </div>
+</section>
 
-  <div class="banner banner-a" id="snippets">
-    <div class="banner-copy">
-      <h3>The stuff <em>you</em> shouldn’t have to re-type.</h3>
-      <p>Save text you type often, like an email, an intro or a prompt, then say a few words to drop it in instantly. Snippets are protected from the AI, so they always come out word for word.</p>
-      <div class="chips" aria-label="Snippet examples">
-        <div class="chip-row"><span class="chip say">“my email”</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg><span class="chip">you@example.com</span></div>
-        <div class="chip-row"><span class="chip say">“standup template”</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg><span class="chip">Yesterday: … Today: … Blockers: …</span></div>
-        <div class="chip-row"><span class="chip say">“sign off”</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg><span class="chip">Thanks, and talk soon.</span></div>
+<div class="calm">
+<section class="try" id="try" aria-labelledby="try-h">
+  <div class="wrap">
+    <h2 id="try-h">Now pull the plug yourself.</h2>
+    <div class="bench">
+      <div class="desk">
+        <div class="note" aria-label="A note where the words land"><header><i></i><i></i><i></i><span>Note</span></header><pre id="note-text" aria-live="polite"></pre><p class="by" id="note-by"></p></div>
+        <div class="pill" id="pill"><b>Hold the key</b></div>
+      </div>
+      <div class="knobs">
+        <h3 id="lines-h">What you say</h3>
+        <div class="lines" role="radiogroup" aria-labelledby="lines-h" id="lines"></div>
+        <button type="button" class="cord" role="switch" aria-checked="true" id="cord"><i></i><span>The server is there</span></button>
+        <button type="button" class="btn hold" id="talk">Hold to talk</button>
+        <p class="fine">What you see without the server is what the small model really wrote.</p>
       </div>
     </div>
   </div>
+</section>
 
-  <div class="grid">
-    <article class="card">
-      <span class="ico"><svg class="ic"><use href="#i-book"/></svg></span>
-      <h3>Personal dictionary</h3>
-      <p>Teach it your names, products and jargon. They are given to Whisper as hotwords and to the LLM as preferred spellings.</p>
-    </article>
-    <article class="card">
-      <span class="ico"><svg class="ic"><use href="#i-layers"/></svg></span>
-      <h3>Styles per app</h3>
-      <p>Formal in Mail, casual in Slack, very casual in Messages. Pick a default and override it for any app.</p>
-    </article>
-    <article class="card">
-      <span class="ico"><svg class="ic"><use href="#i-clock"/></svg></span>
-      <h3>History and stats</h3>
-      <p>Search, copy and replay everything you dictated, and see your words, speed and streak. Delete anything, any time.</p>
-    </article>
-  </div>
-
-  <div class="banner banner-b" id="archive">
-    <div class="banner-copy">
-      <h3>Keep every word. <em>On your own disk.</em></h3>
-      <p>Switch on the local archive and each dictation is saved to a folder you choose: the recording, what Whisper heard, the selection you edited, the final text and a small metadata file. Plain files you can search, back up and keep forever.</p>
-      <ul class="ticks">
-        <li>Audio, transcript, output and details, each with its own toggle</li>
-        <li>Failed requests still keep the audio, so nothing is ever lost</li>
-        <li>Optional server-side recordings to replay history on any device</li>
-      </ul>
-    </div>
-    <div class="tree" aria-label="Example archive folder structure">
-<pre><code><b>WisprRam/</b>
-  index.jsonl
-  <b>2026-03-14/</b>
-    <b>093012-dictation-a1b2c3d4/</b>
-      audio.webm
-      transcript.txt   <span>what Whisper heard</span>
-      output.txt       <span>the cleaned text</span>
-      meta.json        <span>models, timings, app…</span>
-    <b>093455-command-e5f6a7b8/</b>
-      audio.webm
-      transcript.txt   <span>“make it shorter”</span>
-      input.txt        <span>the selected text</span>
-      output.txt
-      meta.json</code></pre>
-    </div>
-  </div>
-
-  <div class="grid">
-    <article class="card">
-      <span class="ico"><svg class="ic"><use href="#i-lock"/></svg></span>
-      <h3>Private by design</h3>
-      <p>No cloud, no accounts, no telemetry. Audio travels from your computer to your server and nowhere else. Use Tailscale to reach it away from home.</p>
-    </article>
-    <article class="card">
-      <span class="ico"><svg class="ic"><use href="#i-bolt"/></svg></span>
-      <h3>Genuinely fast</h3>
-      <p>faster-whisper large-v3-turbo on CUDA plus a small local LLM: under a second for a typical sentence, with a CPU fallback when there is no GPU.</p>
-    </article>
-    <article class="card">
-      <span class="ico"><svg class="ic"><use href="#i-monitor"/></svg></span>
-      <h3>macOS, Windows, Linux</h3>
-      <p>Light Electron apps for all three, with a tray icon, an overlay pill and sound cues. One server serves every computer you own.</p>
-    </article>
+<section class="inside" id="keys" aria-labelledby="keys-h">
+  <div class="wrap">
+    <h2 id="keys-h">One key is enough. Here are eight more.</h2>
+    <ul class="tiles">
+      <li class="tile" id="offline" style="--c:#ffb45e;--t:#2a1803">
+        <button type="button" class="face" aria-haspopup="dialog"><i><img src="images/keys/offline.webp" alt="" width="200" height="200" loading="lazy"></i><b>Offline</b><span>No server, no problem</span></button>
+        <div class="detail"><div class="say"><h3>Offline</h3><ul><li>A speech model of 37 MB comes with the app and writes on your own computer.</li><li>If the server stops answering while you talk, the same recording is used. You don’t repeat yourself.</li><li>75 languages in all. Add the ones you speak under Settings, Offline.</li><li>You get the words with punctuation. Cleanup by AI, snippets and commands wait for the server.</li></ul></div><div class="media"><img class="shot" src="images/screens/offline.webp" width="1560" height="1020" loading="lazy" alt="Settings, Offline: English, Hindi and Tamil are ready on this Mac"></div></div>
+      </li>
+      <li class="tile" id="cleanup" style="--c:#c3adff;--t:#1d1046">
+        <button type="button" class="face" aria-haspopup="dialog"><i><img src="images/keys/cleanup.webp" alt="" width="200" height="200" loading="lazy"></i><b>Cleanup</b><span>The ums stay out</span></button>
+        <div class="detail"><div class="say"><h3>Cleanup</h3><ul><li>“At four, no, at five” becomes five. Lists turn into lists.</li><li>Three levels: none, light with fixed rules, and full with a language model on your server.</li><li>If the model starts to invent things, its text is dropped and the rules take over.</li></ul></div><div class="media"><img class="shot" src="images/screens/history.webp" width="1560" height="1020" loading="lazy" alt="The history with cleaned-up dictations"></div></div>
+      </li>
+      <li class="tile" id="command" style="--c:#3a3148;--t:#f8f1e4">
+        <button type="button" class="face" aria-haspopup="dialog"><i><img src="images/keys/command.webp" alt="" width="200" height="200" loading="lazy"></i><b>Command</b><span>Edit text by voice</span></button>
+        <div class="detail"><div class="say"><h3>Command</h3><ul><li>Select something, press <b>⌘⇧E</b> (Ctrl+Shift+E elsewhere), and say what should happen.</li><li>“Make this more polite.” “Translate to Spanish.” “Turn it into a list.”</li><li>The selection is replaced. Undo works as always.</li></ul></div><div class="media"><img class="shot" src="images/screens/commands.webp" width="1560" height="1020" loading="lazy" alt="The history shows two spoken commands and what they made"></div></div>
+      </li>
+      <li class="tile" id="style" style="--c:#f3a5a8;--t:#43101a">
+        <button type="button" class="face" aria-haspopup="dialog"><i><img src="images/keys/style.webp" alt="" width="200" height="200" loading="lazy"></i><b>Style</b><span>Mail isn’t chat</span></button>
+        <div class="detail"><div class="say"><h3>Style</h3><ul><li>Formal, casual or very casual.</li><li>Give every app its own: formal in Mail, very casual in Messages.</li><li>Pick one spoken language, or let WisprRam work it out.</li></ul></div><div class="media"><img class="shot" src="images/screens/style.webp" width="1560" height="1020" loading="lazy" alt="The Style page with formal, casual and very casual examples"></div></div>
+      </li>
+      <li class="tile" id="dictionary" style="--c:#8ecbb5;--t:#0b2f25">
+        <button type="button" class="face" aria-haspopup="dialog"><i><img src="images/keys/dictionary.webp" alt="" width="200" height="200" loading="lazy"></i><b>Dictionary</b><span>Knows how you spell it</span></button>
+        <div class="detail"><div class="say"><h3>Dictionary</h3><ul><li>Names, brands and jargon come out the way you write them.</li><li>Add a “sounds like” for words that are often misheard.</li></ul></div><div class="media"><img class="shot" src="images/screens/dictionary.webp" width="1560" height="1020" loading="lazy" alt="The dictionary turns cuber netties into Kubernetes"></div></div>
+      </li>
+      <li class="tile" id="snippets" style="--c:#f4d667;--t:#352802">
+        <button type="button" class="face" aria-haspopup="dialog"><i><img src="images/keys/snippets.webp" alt="" width="200" height="200" loading="lazy"></i><b>Snippets</b><span>Say little, get a lot</span></button>
+        <div class="detail"><div class="say"><h3>Snippets</h3><ul><li>Say “my email”, and the whole address appears.</li><li>Good for sign-offs, links and answers you give every week.</li></ul></div><div class="media"><img class="shot" src="images/screens/snippets.webp" width="1560" height="1020" loading="lazy" alt="Snippets for an email address, a sign-off and a meeting link"></div></div>
+      </li>
+      <li class="tile" id="archive" style="--c:#93bbec;--t:#0a2545">
+        <button type="button" class="face" aria-haspopup="dialog"><i><img src="images/keys/archive.webp" alt="" width="200" height="200" loading="lazy"></i><b>Archive</b><span>Every take, in a folder</span></button>
+        <div class="detail"><div class="say"><h3>Archive</h3><ul><li>Keep the recording, the transcript and the final text of each dictation, if you like.</li><li>Plain files on your computer. Choose which parts to keep.</li><li>Recordings made without the server are kept, too.</li></ul></div><div class="media"><img class="shot" src="images/screens/archive.webp" width="1560" height="1020" loading="lazy" alt="Settings, Recordings and archive"></div></div>
+      </li>
+      <li class="tile" id="privacy" style="--c:#e8674d;--t:#2f0b04">
+        <button type="button" class="face" aria-haspopup="dialog"><i><img src="images/keys/privacy.webp" alt="" width="200" height="200" loading="lazy"></i><b>Privacy</b><span>Your PC, your words</span></button>
+        <div class="detail"><div class="say"><h3>Privacy</h3><ul><li>Your voice goes to your own server, or nowhere at all.</li><li>No account, no tracking, no cloud.</li><li>The connection is plain HTTP, so use a network you trust, or Tailscale or WireGuard.</li></ul></div><div class="media"><img class="shot" src="images/screens/server.webp" width="1560" height="1020" loading="lazy" alt="The server settings with an address on the home network"></div></div>
+      </li>
+    </ul>
   </div>
 </section>
 
-<!-- ================================================================ SCREENSHOTS -->
-<section class="wrap section shots" aria-labelledby="shots-title">
-  <h2 id="shots-title" class="h2">A calm app that gets <em>out of the way.</em></h2>
-  <p class="sub">It lives in your menu bar or tray. Open it to connect, tune your style, or look back.</p>
-  <figure class="shot">
-    <picture>
-      <img src="assets/app-home.webp" width="1100" height="720" loading="lazy" decoding="async" alt="The WisprRam home screen showing a connected server, the hotkeys and usage stats.">
-    </picture>
-  </figure>
-  <div class="shot-row">
-    <figure class="shot"><img src="assets/app-settings.webp" width="1500" height="1500" loading="lazy" decoding="async" alt="The Recordings and archive settings: choose a folder and which files to save for each dictation."></figure>
-    <figure class="shot"><img src="assets/app-history.webp" width="1500" height="1456" loading="lazy" decoding="async" alt="The history page listing recent dictations, each with a play button for the kept recording."></figure>
+<section class="film" id="film" aria-labelledby="film-h">
+  <div class="wrap">
+    <h2 id="film-h">Thirty seconds, one tunnel.</h2>
+    <div class="film-stage" id="film-stage">
+      <video id="film-video" preload="none" playsinline poster="assets/film-poster.jpg" width="1920" height="1080"><source src="assets/wisprram-film.mp4" type="video/mp4"></video>
+      <button type="button" class="film-play" id="film-play" aria-label="Play the film, 30 seconds"><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path fill="currentColor" d="M8 5.2v13.6c0 .9 1 1.4 1.7.9l9.6-6.8c.6-.4.6-1.4 0-1.8L9.7 4.3C9 3.8 8 4.3 8 5.2Z"/></svg></button>
+      <p class="fine" id="film-err" hidden>The film won’t load here. Try again in a moment.</p>
+    </div>
   </div>
 </section>
 
-<!-- ================================================================ HOW IT WORKS -->
-<section class="wrap section" id="how" aria-labelledby="how-title">
-  <h2 id="how-title" class="h2">Your computer talks to <em>your</em> GPU.</h2>
-  <p class="sub">Three steps, all inside your own network.</p>
-
-  <ol class="flow">
-    <li class="step">
-      <span class="num">1</span>
-      <h3>Hold and speak</h3>
-      <p>The app records from your microphone and shows the overlay pill. Release the key to finish.</p>
-      <span class="tag">Your Mac, Windows or Linux PC</span>
-    </li>
-    <li class="flow-arrow" aria-hidden="true"><svg class="ic"><use href="#i-arrow"/></svg></li>
-    <li class="step">
-      <span class="num">2</span>
-      <h3>Your server transcribes and tidies</h3>
-      <p>faster-whisper turns audio into text, then rules and a local Qwen model clean it up, in well under a second.</p>
-      <span class="tag">Your Linux machine with an NVIDIA GPU</span>
-    </li>
-    <li class="flow-arrow" aria-hidden="true"><svg class="ic"><use href="#i-arrow"/></svg></li>
-    <li class="step">
-      <span class="num">3</span>
-      <h3>Text appears</h3>
-      <p>The result is pasted into the app you were using, and optionally archived on your computer.</p>
-      <span class="tag">Any app with a text field</span>
-    </li>
-  </ol>
-
-  <div class="card latency" aria-labelledby="lat-title">
-    <h3 id="lat-title">Measured latency</h3>
-    <p class="muted">On a laptop GPU: large-v3-turbo plus qwen2.5:3b, median of 10 requests from audio upload to cleaned text.</p>
-    <dl class="bars-chart">
-      <div><dt>3 s clip, English</dt><dd><i style="--w:29%"></i><b>0.43 s</b></dd></div>
-      <div><dt>3 s clip, auto-detect</dt><dd><i style="--w:44%"></i><b>0.65 s</b></dd></div>
-      <div><dt>12.7 s clip, English</dt><dd><i style="--w:57%"></i><b>0.84 s</b></dd></div>
-      <div><dt>12.7 s clip, auto-detect</dt><dd><i style="--w:71%"></i><b>1.06 s</b></dd></div>
-      <div><dt>3 s clip, CPU fallback</dt><dd><i style="--w:100%" class="slow"></i><b>1.5 s</b></dd></div>
-    </dl>
-  </div>
-</section>
-
-<!-- ================================================================ DOWNLOAD -->
-<section class="wrap section" id="download" aria-labelledby="dl-title">
-  <h2 id="dl-title" class="h2">Get the <em>app.</em></h2>
-  <p class="sub" id="dl-sub">Pick your system. Installers are unsigned, so your OS will ask you to confirm once; the setup steps below explain how.</p>
-  <div class="dl-grid" id="dl-grid">
-    <div class="card dl" data-os="mac">
-      <h3>macOS</h3><p class="muted">Apple Silicon (M1 and newer)</p>
-      <a class="btn btn-secondary" data-asset="mac" data-gh="/releases/latest" href="#" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg><span>Download .dmg</span></a>
-      <small class="meta" data-meta="mac"></small>
-    </div>
-    <div class="card dl" data-os="win">
-      <h3>Windows</h3><p class="muted">Windows 10 and 11, 64-bit</p>
-      <a class="btn btn-secondary" data-asset="win" data-gh="/releases/latest" href="#" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg><span>Download .exe</span></a>
-      <small class="meta" data-meta="win"></small>
-    </div>
-    <div class="card dl" data-os="linux">
-      <h3>Linux</h3><p class="muted">Debian and Ubuntu (.deb)</p>
-      <a class="btn btn-secondary" data-asset="deb" data-gh="/releases/latest" href="#" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg><span>Download .deb</span></a>
-      <small class="meta" data-meta="deb"></small>
-    </div>
-    <div class="card dl" data-os="appimage">
-      <h3>Linux AppImage</h3><p class="muted">Any distribution, 64-bit</p>
-      <a class="btn btn-secondary" data-asset="appimage" data-gh="/releases/latest" href="#" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg><span>Download AppImage</span></a>
-      <small class="meta" data-meta="appimage"></small>
-    </div>
-  </div>
-  <p class="muted center small">All releases and checksums on <a data-gh="/releases" href="#" rel="noopener">GitHub</a>. You can also <a data-gh="/blob/main/docs/DEVELOPMENT.md" href="#" rel="noopener">build it yourself</a>.</p>
-</section>
-
-<!-- ================================================================ SETUP -->
-<section class="wrap section" id="setup" aria-labelledby="setup-title">
-  <h2 id="setup-title" class="h2">Set up in <em>ten minutes.</em></h2>
-  <p class="sub">First the server on your GPU machine, then the app on your computer.</p>
-
-  <div class="tabs" data-tabs>
-    <div class="tablist" role="tablist" aria-label="Setup steps">
-      <button role="tab" id="tab-server" aria-controls="panel-server" aria-selected="true">1 · Server</button>
-      <button role="tab" id="tab-app" aria-controls="panel-app" aria-selected="false" tabindex="-1">2 · App</button>
-    </div>
-
-    <div class="card panel" role="tabpanel" id="panel-server" aria-labelledby="tab-server">
-      <div class="two">
-        <div>
-          <h3>You need</h3>
-          <ul class="req">
-            <li><b>Linux</b> machine on your network (developed on Ubuntu)</li>
-            <li><b>NVIDIA GPU</b>, 6 GB VRAM or more, driver 525+. No CUDA toolkit needed. (CPU-only works, about 3× slower.)</li>
-            <li><b>Python 3.10 to 3.12</b>, or <a href="https://docs.astral.sh/uv/" rel="noopener">uv</a>, which fetches one</li>
-            <li><b><a href="https://ollama.com" rel="noopener">Ollama</a></b> for the cleanup model</li>
-            <li>8 GB RAM, about 10 GB of disk</li>
-          </ul>
-          <p class="muted small">The installer checks all of this and tells you how to fix anything missing. Full guide: <a data-gh="/blob/main/docs/SERVER_SETUP.md" href="#" rel="noopener">Server setup</a>.</p>
+<section class="setup" id="setup" aria-labelledby="setup-h">
+  <div class="wrap">
+    <h2 id="setup-h">Start small. Add the server later.</h2>
+    <p class="lede">The app works in English the moment it’s installed. A server makes it better, not possible.</p>
+    <ol class="ways">
+      <li><h3>Get the app</h3><div>
+        <div class="gets">
+          <a href="https://github.com/OpenVibes/wisprram/releases/latest" data-asset="mac" data-for="mac"><b>macOS</b><span data-meta="mac">Apple Silicon</span></a>
+          <a href="https://github.com/OpenVibes/wisprram/releases/latest" data-asset="win" data-for="win"><b>Windows</b><span data-meta="win">10 and 11</span></a>
+          <a href="https://github.com/OpenVibes/wisprram/releases/latest" data-asset="deb" data-for="linux"><b>Linux .deb</b><span data-meta="deb">Debian, Ubuntu</span></a>
+          <a href="https://github.com/OpenVibes/wisprram/releases/latest" data-asset="appimage"><b>AppImage</b><span data-meta="appimage">Any other Linux</span></a>
         </div>
-        <div>
-          <h3>Install</h3>
-          <p class="step-l">Install Ollama if you do not have it</p>
-          <div class="code"><pre><code>curl -fsSL https://ollama.com/install.sh | sh</code></pre><button class="copy" type="button" aria-label="Copy command"><svg class="ic"><use href="#i-copy"/></svg></button></div>
-          <p class="step-l">Get the code and run the installer</p>
-          <div class="code"><pre><code id="cmd-install">git clone https://github.com/OpenVibes/wisprram
+        <p>On a Mac, drag it to Applications and allow it once, because it isn’t signed by Apple:</p>
+        <div class="cmd"><pre>xattr -dr com.apple.quarantine /Applications/WisprRam.app</pre></div>
+        <p>On Windows, choose <b>More info</b>, then <b>Run anyway</b>. Then hold <b>Right Option</b> (Mac) or <b>Right Ctrl</b> and talk.</p></div></li>
+      <li><h3>Add your server</h3><div><div class="cmd"><pre>git clone https://github.com/OpenVibes/wisprram
 cd wisprram/backend
-./scripts/install.sh --service</code></pre><button class="copy" type="button" aria-label="Copy commands"><svg class="ic"><use href="#i-copy"/></svg></button></div>
-          <p class="step-l">Get a 6-digit pairing code (valid 10 minutes)</p>
-          <div class="code"><pre><code>./scripts/run.sh pair</code></pre><button class="copy" type="button" aria-label="Copy command"><svg class="ic"><use href="#i-copy"/></svg></button></div>
-          <p class="muted small">The installer pulls <code>qwen2.5:3b</code>, downloads the 1.6 GB speech model, installs a systemd user service, and prints your server URL (like <code>http://192.168.1.50:8790</code>) plus the firewall command for your distro. Run <code>sudo loginctl enable-linger $USER</code> to keep it running after you log out.</p>
-        </div>
-      </div>
-    </div>
-
-    <div class="card panel" role="tabpanel" id="panel-app" aria-labelledby="tab-app" hidden>
-      <div class="three">
-        <div class="os">
-          <h3>macOS</h3>
-          <ol>
-            <li>Open the <b>.dmg</b>, drag WisprRam to Applications.</li>
-            <li>The app is unsigned. Allow it once:
-              <div class="code"><pre><code>xattr -dr com.apple.quarantine /Applications/WisprRam.app</code></pre><button class="copy" type="button" aria-label="Copy command"><svg class="ic"><use href="#i-copy"/></svg></button></div>
-            </li>
-            <li>Grant <b>Microphone</b>, <b>Accessibility</b> and <b>Input Monitoring</b> in System Settings, Privacy &amp; Security. Restart the app afterwards. Re-grant Accessibility after each update.</li>
-            <li>Enter your server URL and pairing code. Hold <kbd>Right Option</kbd> and talk.</li>
-          </ol>
-        </div>
-        <div class="os">
-          <h3>Windows</h3>
-          <ol>
-            <li>Run <b>WisprRam-Setup</b>.</li>
-            <li>SmartScreen warns about an unknown publisher: click <b>More info</b>, then <b>Run anyway</b>.</li>
-            <li>Allow microphone access if Windows asks.</li>
-            <li>Enter your server URL and pairing code. Hold <kbd>Right Ctrl</kbd> and talk.</li>
-          </ol>
-        </div>
-        <div class="os">
-          <h3>Linux</h3>
-          <ol>
-            <li>Install the package:
-              <div class="code"><pre><code>sudo apt install ./wisprram_*_amd64.deb</code></pre><button class="copy" type="button" aria-label="Copy command"><svg class="ic"><use href="#i-copy"/></svg></button></div>
-              or <code>chmod +x</code> and run the <b>AppImage</b>.
-            </li>
-            <li>Optional, for pasting: <code>sudo apt install wtype xdotool</code>.</li>
-            <li><b>Wayland:</b> hold-to-talk only works in XWayland apps. Use the hands-free shortcut <kbd>Ctrl Shift Space</kbd>, or log in with X11.</li>
-            <li>Enter your server URL and pairing code.</li>
-          </ol>
-        </div>
-      </div>
-      <p class="muted small">Settings and logs live in <code>~/Library/Application Support/WisprRam</code> (macOS), <code>%APPDATA%\WisprRam</code> (Windows) and <code>~/.config/WisprRam</code> (Linux). Full guide: <a data-gh="/blob/main/docs/CLIENT_SETUP.md" href="#" rel="noopener">App setup</a>.</p>
-    </div>
-  </div>
-
-  <div class="card keys">
-    <h3>Hotkeys</h3>
-    <div class="keytable" role="table" aria-label="Hotkeys">
-      <div role="row"><span role="cell">Hold to talk</span><span role="cell"><kbd>Right ⌥</kbd> on macOS · <kbd>Right Ctrl</kbd> on Windows and Linux</span></div>
-      <div role="row"><span role="cell">Lock hands-free</span><span role="cell">Double-tap the talk key</span></div>
-      <div role="row"><span role="cell">Hands-free on or off</span><span role="cell"><kbd>⌘ Shift Space</kbd> · <kbd>Ctrl Shift Space</kbd></span></div>
-      <div role="row"><span role="cell">Command mode</span><span role="cell"><kbd>⌘ Shift E</kbd> · <kbd>Ctrl Shift E</kbd></span></div>
-      <div role="row"><span role="cell">Cancel</span><span role="cell"><kbd>Esc</kbd></span></div>
+./scripts/install.sh --service
+./scripts/run.sh pair</pre></div><p>On a Linux PC with an NVIDIA GPU and <a href="https://ollama.com">Ollama</a>. Without a GPU it works too, about three times slower. The last line prints six digits: type them into the app.</p></div></li>
+      <li><h3>Pack a language</h3><div><p>Open <b>Settings, Offline</b> and add what you speak. Spanish, Italian and Portuguese are already in the box with English. Everything else is one download.</p></div></li>
+    </ol>
+    <div class="asks">
+      <details><summary>How good is the small model?</summary><p>Good enough for messages and notes. It makes more mistakes than the server, above all with names and in noisy rooms, and it doesn’t rewrite what you said. The engine is <a href="https://github.com/dkaraush/tinyasr">tinyasr</a>.</p></details>
+      <details><summary>Can I use it with no server at all?</summary><p>Yes. Choose “Continue without a server” when you open the app for the first time. You can connect one whenever you like.</p></details>
+      <details><summary>Can I reach my server from outside?</summary><p>Yes, through Tailscale or another VPN. Keep the server’s port closed to the internet.</p></details>
+      <details><summary>Holding the key does nothing.</summary><p>On a Mac, allow WisprRam under Accessibility and Input Monitoring, then open it again. On Linux with Wayland, use the hands-free shortcut Ctrl+Shift+Space. More in the <a href="https://github.com/OpenVibes/wisprram/blob/main/docs/CLIENT_SETUP.md">app guide</a>.</p></details>
     </div>
   </div>
 </section>
 
-<!-- ================================================================ PRIVACY -->
-<section class="wrap section" aria-labelledby="priv-title">
-  <div class="banner banner-c">
-    <div class="banner-copy">
-      <h2 id="priv-title" class="h2 on-dark">Nothing leaves <em>your network.</em></h2>
-      <p>No cloud service, no account, no analytics. Transcription and cleanup run on your GPU, history sits in a SQLite file on your server, and your archive is a folder on your computer. The code is MIT licensed, so you can read every line that touches your voice.</p>
-      <p class="fine">Traffic on your LAN is plain HTTP with bearer tokens. Keep it on a network you trust, or reach it through Tailscale or WireGuard. <a data-gh="/blob/main/SECURITY.md" href="#" rel="noopener">Read the threat model</a>.</p>
-    </div>
-    <dl class="ledger" aria-label="Where your data goes">
-      <div><dt>Your voice</dt><dd>your computer, then your server</dd></div>
-      <div><dt>Transcription</dt><dd>your GPU</dd></div>
-      <div><dt>Cleanup</dt><dd>your Ollama</dd></div>
-      <div><dt>History</dt><dd>SQLite on your server</dd></div>
-      <div><dt>Archive</dt><dd>a folder you choose</dd></div>
-      <div><dt>Telemetry</dt><dd>none</dd></div>
-      <div><dt>Accounts</dt><dd>none</dd></div>
-    </dl>
-  </div>
-</section>
-
-<!-- ================================================================ FAQ -->
-<section class="wrap section narrow" id="faq" aria-labelledby="faq-title">
-  <h2 id="faq-title" class="h2">Questions, <em>answered.</em></h2>
-  <div class="faq">
-    <details><summary>Do I need an NVIDIA GPU?</summary><p>A GPU makes dictation feel instant: about 0.4 s for a short clip. Without one the server falls back to a smaller Whisper model on the CPU, around 1.5 s for 3 seconds of speech, which is still usable.</p></details>
-    <details><summary>Which languages work?</summary><p>Whisper large-v3-turbo handles around 100 languages and can detect the language automatically. Fixing the language saves about 0.2 s. Cleanup quality outside English depends on the LLM you choose; Qwen2.5 is decent in the major languages.</p></details>
-    <details><summary>Can I use it away from home?</summary><p>Yes, through a VPN. Install Tailscale on the server and your laptop and use the Tailscale address as the server URL. Never expose port 8790 to the internet.</p></details>
-    <details><summary>Why is the app unsigned?</summary><p>Signing certificates cost money and this is a free, independent project. macOS needs one <code>xattr</code> command and Windows shows a SmartScreen prompt once. If you prefer, build it from source; the repository has scripts for all three platforms.</p></details>
-    <details><summary>Can I use a better cleanup model?</summary><p>Yes. <code>ollama pull qwen2.5:7b</code> and set it in the server settings. It follows instructions better and needs about 5 GB of VRAM and a few hundred milliseconds more.</p></details>
-    <details><summary>Does it keep my recordings?</summary><p>Only if you ask. By default the audio is discarded as soon as the text is produced. You can switch on a local archive in the app, and optionally audio retention on the server so you can replay history from any device.</p></details>
-    <details><summary>Why “Wispr to your RAM”?</summary><p>Because that is where your words go: you whisper, and the models running in your own machine’s memory turn it into text. WisprRam is open source and self-hosted, so you run the models, you own the data, and there is no subscription.</p></details>
-    <details><summary>Is there a mobile app?</summary><p>Not yet. The server has a plain HTTP API, so one could be built; see the API reference in the docs.</p></details>
-  </div>
-</section>
-
-<!-- ================================================================ FINAL CTA -->
-<section class="wrap section">
-  <div class="banner banner-d final">
-    <h2 class="h2 on-dark">Talk more. <em>Type less.</em></h2>
-    <p>Free, open source and yours to run.</p>
-    <div class="cta">
-      <a class="btn btn-light btn-lg" id="dl-final" data-gh="/releases/latest" href="#" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg><span>Download WisprRam</span></a>
-      <a class="btn btn-glass btn-lg" data-gh="" href="#" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-gh"/></svg><span>View on GitHub</span></a>
-    </div>
-  </div>
-</section>
-
-<noscript>
-  <section class="wrap section narrow">
-    <div class="card">
-      <h3>JavaScript is off</h3>
-      <p>The page works without it, but the links need it. Download from <a href="https://github.com/OpenVibes/wisprram/releases/latest">GitHub releases</a> and read the <a href="https://github.com/OpenVibes/wisprram/tree/main/docs">docs</a>.</p>
-    </div>
-  </section>
-</noscript>
-
-</main>
-
-<footer class="foot">
-  <div class="wrap foot-in">
-    <div class="foot-brand">
-      <a class="brand" href="#top"><img src="assets/favicon.png" width="26" height="26" alt=""><span>WisprRam</span></a>
-      <p class="muted small"><em>Wispr to your RAM.</em> Your voice, your GPU, your words.<br>MIT licensed · Built by <span id="org">GoodLook Labs</span>.</p>
-    </div>
-    <nav class="foot-links" aria-label="Footer">
-      <div>
-        <h4>Product</h4>
-        <a href="#features">Features</a><a href="#how">How it works</a><a href="#download">Download</a><a href="#faq">FAQ</a>
-      </div>
-      <div>
-        <h4>Docs</h4>
-        <a data-gh="/blob/main/docs/SERVER_SETUP.md" href="#" rel="noopener">Server setup</a>
-        <a data-gh="/blob/main/docs/CLIENT_SETUP.md" href="#" rel="noopener">App setup</a>
-        <a data-gh="/blob/main/docs/ARCHIVE.md" href="#" rel="noopener">Local archive</a>
-        <a data-gh="/blob/main/docs/API.md" href="#" rel="noopener">API reference</a>
-      </div>
-      <div>
-        <h4>Project</h4>
-        <a data-gh="" href="#" rel="noopener">GitHub</a>
-        <a data-gh="/blob/main/CHANGELOG.md" href="#" rel="noopener">Changelog</a>
-        <a data-gh="/blob/main/CONTRIBUTING.md" href="#" rel="noopener">Contributing</a>
-        <a data-gh="/blob/main/SECURITY.md" href="#" rel="noopener">Security</a>
-        <a data-gh="/blob/main/LICENSE" href="#" rel="noopener">License</a>
-      </div>
-    </nav>
+<footer>
+  <div class="wrap">
+    <p class="last">Wispr to your <em>RAM.</em></p>
+    <p class="foot"><a class="brand" href="#top"><img src="assets/favicon.png" alt="" width="30" height="30" loading="lazy">WisprRam</a> <span>MIT licensed. Part of <a href="https://github.com/OpenVibes">OpenVibes</a>.</span> <a href="https://github.com/OpenVibes/wisprram/tree/main/docs">Docs</a> <a href="https://github.com/OpenVibes/wisprram/blob/main/CHANGELOG.md">Changes</a></p>
   </div>
 </footer>
+</div>
+</main>
 
-<script src="config.js"></script>
-<script src="app.js"></script>
+<dialog class="page-open" id="page-open">
+  <div class="po-cover" id="po-cover"></div>
+  <div class="po-bar"><button type="button" data-go="-1" aria-label="Previous"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg></button><button type="button" data-go="1" aria-label="Next"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></button><button type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <div class="po-in" id="po-in" tabindex="-1"></div>
+  <div class="po-skin" id="po-skin" aria-hidden="true"></div>
+</dialog>
 </body>
 </html>
