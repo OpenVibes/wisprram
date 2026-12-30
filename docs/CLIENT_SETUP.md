@@ -24,7 +24,7 @@ The installers are **not code-signed**, so each OS shows a one-time warning. Dow
    ```
    Alternatives: right-click the app, choose **Open**, then **Open** again; or System Settings, **Privacy & Security**, scroll down and click **Open Anyway**.
 3. Launch WisprRam and follow the onboarding (below). macOS will ask for the permissions in the next section.
-4. Quit and reopen WisprRam after granting Accessibility and Input Monitoring so they take effect.
+4. WisprRam starts listening for your key as soon as Accessibility is on. You don't have to restart it.
 
 ### macOS permissions
 
@@ -33,8 +33,8 @@ All of them are in **System Settings, Privacy & Security**:
 | Permission | Where | Why |
 |---|---|---|
 | **Microphone** | Privacy & Security, Microphone | Recording. Asked automatically on the first recording. |
-| **Accessibility** | Privacy & Security, Accessibility | Pasting into the active app (simulated Cmd+V) and reading the selection in command mode. |
-| **Input Monitoring** | Privacy & Security, Input Monitoring | Detecting the hold-to-talk key (Right Option) while another app has focus. |
+| **Accessibility** | Privacy & Security, Accessibility | Hearing the hold-to-talk key (Right Option) while another app has focus, pasting into the active app (simulated Cmd+V) and reading the selection in command mode. |
+| **Input Monitoring** | Privacy & Security, Input Monitoring | Only if the key still isn't heard once Accessibility is on. |
 | **Automation** (System Events) | Privacy & Security, Automation | Asked the first time the app looks up the frontmost app (for per-app styles) and to paste. Allow it. |
 
 Click the **+** button in the list and pick `/Applications/WisprRam.app` if it is not listed.
@@ -125,7 +125,7 @@ Inside: `settings.json`, the encrypted pairing token, `offline-models/` (languag
 | Symptom | Fix |
 |---|---|
 | "Can't reach server" | Check the URL and port, that the server is running (`curl http://<ip>:8790/health` from this computer) and the server's firewall. See [SERVER_SETUP.md](SERVER_SETUP.md#troubleshooting). |
-| Hold-to-talk does nothing (macOS) | Grant **Input Monitoring** and **Accessibility**, then restart the app; re-add them after an update. |
+| Hold-to-talk does nothing (macOS) | Switch WisprRam on under **Accessibility**; the app shows a notice with a button until then. If it is already on, remove it with the minus button and add it again (needed after an update). If the key is still not heard, allow **Input Monitoring** too. |
 | Text is recorded but not pasted (macOS) | **Accessibility** is missing or stale (see above). The text is still on the clipboard; press Cmd+V. |
 | Hold-to-talk does nothing (Linux) | You are on Wayland: use the hands-free shortcut or log in with an X11 session. |
 | Wrong microphone | Settings, Microphone. |

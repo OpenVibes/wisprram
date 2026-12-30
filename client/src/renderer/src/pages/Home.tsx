@@ -106,10 +106,10 @@ export function Home(): React.JSX.Element {
               </div>
               {status.serverUrl && <code className="server-url">{status.serverUrl}</code>}
             </div>
-            {status.connection === 'connected' && status.hint && (
+            {status.notice && (
               <div className="callout callout-warn" role="status">
                 <Icon name="alert" size={16} />
-                <span>{status.hint}</span>
+                <span>{status.notice}</span>
               </div>
             )}
             {status.connection === 'connected' && health ? (
@@ -147,7 +147,7 @@ export function Home(): React.JSX.Element {
                     command mode need the server.
                   </p>
                 )}
-                <p className={offline ? 'muted small' : ''}>{status.hint || DEFAULT_HINT[status.connection]}</p>
+                <p className={offline ? 'muted small' : ''}>{(status.hint !== status.notice && status.hint) || DEFAULT_HINT[status.connection]}</p>
                 <div className="btn-row">
                   <Button variant={offline ? 'secondary' : 'primary'} icon={status.connection === 'unconfigured' ? 'wifi' : 'settings'} onClick={() => navigate('settings', 'server')}>
                     {status.connection === 'unconfigured' ? 'Connect to your server' : 'Settings'}

@@ -157,7 +157,7 @@ async function boot(): Promise<void> {
     log
   })
 
-  hotkeys = new Hotkeys(recorder, () => settings.get(), { setHint: (k, t) => conn.setExtraHint(k, t) })
+  hotkeys = new Hotkeys(recorder, () => settings.get(), { setHint: (k, t) => conn.setExtraHint(k, t), setKeyBlocked: (by) => conn.setKeyBlocked(by) })
 
   windows.installPermissionHandlers()
   windows.createOverlay()
@@ -229,7 +229,7 @@ async function boot(): Promise<void> {
     return
   }
 
-  hotkeys.start(settings.get())
+  hotkeys.start(settings.get(), { ask: settings.get().onboardingDone }) // during setup the permissions page asks
 
   const s = settings.get()
   if (!s.onboardingDone) {

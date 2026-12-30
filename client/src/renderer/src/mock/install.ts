@@ -22,6 +22,8 @@ export function installMockBridgeIfNeeded(): boolean {
     // ?connection=unreachable (server away), ?offline=en,hi (offline languages on this computer)
     const conn = q.get('connection')
     if (conn) b.mock.setConnection(conn as Parameters<typeof b.mock.setConnection>[0])
+    // ?key=blocked (macOS keeps the dictation key from the app)
+    if (q.get('key') === 'blocked') b.mock.setKeyBlocked(true)
     const langs = q.get('offline')
     if (langs) b.mock.setOffline(langs.split(','))
     // dev conveniences: ?theme=light|dark, ?unpaired=1 (start unpaired)

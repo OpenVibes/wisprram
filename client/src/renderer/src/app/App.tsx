@@ -10,6 +10,7 @@ import { parseHash, type Route } from '../lib/route'
 import { AppProvider, useApp } from './AppContext'
 import { Sidebar } from './Sidebar'
 import { TitleBar } from './TitleBar'
+import { KeyNotice } from '../components/KeyNotice'
 import { ToastProvider } from '../components/Toast'
 
 function useRoute(): Route {
@@ -55,6 +56,7 @@ function Shell(): React.JSX.Element {
       <TitleBar />
       <Sidebar route={route} />
       <main className="content" id="main">
+        <KeyNotice />
         <div className="page" key={route}>
           <Page route={route} />
         </div>

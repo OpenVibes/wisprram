@@ -1,7 +1,7 @@
 // Connection monitor: health polling, pairing, and the AppStatus object broadcast to windows/tray.
 import { hostname } from 'node:os'
 import type { Health } from '@shared/api'
-import type { AppStatus, ConnectionState, RecState } from '@shared/ipc'
+import type { AppStatus, ConnectionState, PermissionKind, RecState } from '@shared/ipc'
 import type { ApiClient } from './api-client'
 import { log } from './log'
 import type { SettingsStore } from './settings-store'
@@ -16,6 +16,7 @@ export class ConnectionMonitor {
   private rec: RecState = { phase: 'idle' }
   private extraHints = new Map<string, string>()
   private offlineReady = false
+  private keyBlocked: PermissionKind | null = null
   private authVerified = false
   private timer: ReturnType<typeof setInterval> | null = null
   private inflight: Promise<AppStatus> | null = null
@@ -59,8 +60,11 @@ export class ConnectionMonitor {
   getStatus(): AppStatus {
     const s = this.settings.get()
     const status: AppStatus = { connection: this.connection, health: this.health, serverUrl: s.serverUrl, rec: this.rec }
-    const hint = this.hint ?? [...this.extraHints.values()].join(' ')
+    const notice = [...this.extraHints.values()].join(' ')
+    const hint = this.hint || notice
     if (hint) status.hint = hint
+    if (notice) status.notice = notice
+    if (this.keyBlocked) status.keyBlocked = this.keyBlocked
     if (this.offlineReady && this.connection !== 'connected' && this.connection !== 'connecting') status.offline = true
     return status
   }
@@ -74,6 +78,13 @@ export class ConnectionMonitor {
   setExtraHint(key: string, text: string | null): void {
     if (text) this.extraHints.set(key, text)
     else this.extraHints.delete(key)
+    this.emit()
+  }
+
+  /** macOS keeps the hold-to-talk key from us until this permission is given; null = we hear it. */
+  setKeyBlocked(by: PermissionKind | null): void {
+    if (by === this.keyBlocked) return
+    this.keyBlocked = by
     this.emit()
   }
 

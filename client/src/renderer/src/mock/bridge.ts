@@ -50,6 +50,8 @@ export interface MockControls {
   setConnection(c: AppStatus['connection']): void
   /** Marks offline languages as downloaded and chosen (demo). */
   setOffline(codes: string[]): void
+  /** macOS keeps the dictation key from the app until Accessibility is granted */
+  setKeyBlocked(on: boolean): void
   /** Folders the UI asked the OS to open (archive.open), newest last. */
   opened(): string[]
   /** Last audio the overlay delivered via recorder.sendAudio (for demos/tests). */
@@ -435,6 +437,7 @@ export function createMockBridge(opts: MockOptions = {}): WisprramBridge & { moc
         await wait(null, 1.5)
         const next: PermissionState = perms[kind] === 'not-applicable' ? 'not-applicable' : 'granted'
         perms = { ...perms, [kind]: next }
+        if (kind === 'accessibility') publishStatus({ keyBlocked: undefined })
         return next
       },
       openSettings: async () => undefined
@@ -492,6 +495,9 @@ export function createMockBridge(opts: MockOptions = {}): WisprramBridge & { moc
     },
     setConnection: (c) => {
       publishStatus({ connection: c, health: c === 'connected' ? clone(MOCK_HEALTH) : null, hint: c === 'connected' ? undefined : hintFor(c) })
+    },
+    setKeyBlocked: (on) => {
+      publishStatus({ keyBlocked: on ? 'accessibility' : undefined })
     },
     setOffline: (codes) => {
       for (const l of OFFLINE_LANGUAGES) if (codes.includes(l.code)) packs.add(l.pack)

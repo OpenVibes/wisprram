@@ -13,6 +13,9 @@ All notable changes to WisprRam are documented here. The format follows [Keep a 
 ### Changed
 - Nothing on the server: 0.2.0 servers work with this app.
 
+### Fixed
+- **Hold-to-talk on macOS** (app): the app asked for Input Monitoring when Accessibility was missing, and an unreachable server hid even that. Now every page says so, with a button that opens the right place, and the key works as soon as Accessibility is on, without a restart.
+
 ## [0.2.0]
 
 ### Added

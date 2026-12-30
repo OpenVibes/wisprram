@@ -39,6 +39,10 @@ export interface AppStatus {
   hint?: string
   /** v0.3: a dictation right now would be transcribed on this device instead of the server */
   offline?: boolean
+  /** v0.3: something else to know, whatever the connection is doing (the archive folder, Wayland, a shortcut that is taken) */
+  notice?: string
+  /** v0.3: macOS doesn't let us hear the hold-to-talk key; this is the permission that is missing */
+  keyBlocked?: PermissionKind
 }
 
 /** v0.3 — one language the offline model can learn to hear */

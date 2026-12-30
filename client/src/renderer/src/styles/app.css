@@ -774,6 +774,27 @@ kbd {
   background: var(--warn-soft);
   color: var(--warn);
 }
+.key-notice {
+  position: sticky;
+  top: 12px;
+  z-index: 6;
+  align-items: center;
+  background: color-mix(in srgb, var(--warn) 14%, var(--panel));
+  gap: 12px;
+  width: calc(100% - 96px);
+  max-width: 984px;
+  margin: 24px auto -8px;
+  padding: 12px 14px;
+}
+.key-notice-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+.key-notice .btn {
+  flex: none;
+}
 .conn-inline {
   display: inline-flex;
   align-items: center;

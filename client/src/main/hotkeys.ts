@@ -1,5 +1,6 @@
 // Global input: uiohook (hold-to-talk key, Esc) + Electron globalShortcut (hands-free / command toggles).
-import { globalShortcut } from 'electron'
+import { globalShortcut, systemPreferences } from 'electron'
+import type { PermissionKind } from '@shared/ipc'
 import type { ClientSettings } from '@shared/settings'
 import { noteKey, setModifierTracking } from './input-state'
 import { log } from './log'
@@ -9,16 +10,23 @@ import type { Recorder } from './recorder'
 import { loadUiohook } from './uio'
 
 const ESC = 1 // UiohookKey.Escape
+const isMac = process.platform === 'darwin'
+/** How often to look whether the user has allowed Accessibility in the meantime. */
+export const ACCESS_POLL_MS = 1500
 const isWayland = process.platform === 'linux' && process.env['XDG_SESSION_TYPE'] === 'wayland'
 
 export interface HotkeyHints {
   setHint(key: string, text: string | null): void
+  /** The macOS permission without which no key press reaches us; null once we hear them. */
+  setKeyBlocked(by: PermissionKind | null): void
 }
 
 export class Hotkeys {
   private ptt: PttDetector
   private hookRunning = false
   private sawKey = false
+  private wired = false
+  private accessTimer: ReturnType<typeof setInterval> | null = null
   private registered: string[] = []
   private escRegistered = false
   private settings: ClientSettings
@@ -44,8 +52,10 @@ export class Hotkeys {
   }
 
   /** Start the low-level hook (once) and register shortcuts. Safe to call again. */
-  start(settings: ClientSettings): void {
+  start(settings: ClientSettings, opts: { ask?: boolean } = {}): void {
     this.settings = settings
+    // The system's own prompt also puts WisprRam on the list in System Settings.
+    if (isMac && opts.ask) systemPreferences.isTrustedAccessibilityClient(true)
     this.startHook()
     this.applySettings(settings)
   }
@@ -65,6 +75,7 @@ export class Hotkeys {
   }
 
   stop(): void {
+    this.stopWaiting()
     globalShortcut.unregisterAll()
     this.registered = []
     this.escRegistered = false
@@ -98,8 +109,29 @@ export class Hotkeys {
   }
 
   // ---- internals ---------------------------------------------------------------------------------
+  private stopWaiting(): void {
+    if (this.accessTimer) clearInterval(this.accessTimer)
+    this.accessTimer = null
+  }
+
+  /** Without Accessibility the hook can't start. Wait for it here, so that nobody has to restart the app. */
+  private waitForAccess(): void {
+    log('hold-to-talk waits for the Accessibility permission')
+    setInputMonitoringState(null)
+    this.hints.setKeyBlocked('accessibility')
+    this.accessTimer ??= setInterval(() => {
+      if (!systemPreferences.isTrustedAccessibilityClient(false)) return
+      log('Accessibility allowed, starting hold-to-talk')
+      this.stopWaiting()
+      this.retryHook()
+    }, ACCESS_POLL_MS)
+  }
+
   private startHook(): void {
     if (this.hookRunning) return
+    if (isMac && !systemPreferences.isTrustedAccessibilityClient(false)) return this.waitForAccess()
+    this.stopWaiting()
+    this.hints.setKeyBlocked(null)
     const uio = loadUiohook()
     if (!uio) {
       this.hints.setHint('hook', 'Hold-to-talk is unavailable (keyboard hook failed to load). The hands-free shortcut still works.')
@@ -107,19 +139,7 @@ export class Hotkeys {
       return
     }
     try {
-      uio.uIOhook.on('keydown', (e) => {
-        if (!this.sawKey) {
-          this.sawKey = true
-          setInputMonitoringState(true)
-        }
-        noteKey(e.keycode, true)
-        if (e.keycode === ESC && this.recorder.isRecording) this.recorder.cancel()
-        this.ptt.keyDown(e.keycode, Date.now())
-      })
-      uio.uIOhook.on('keyup', (e) => {
-        noteKey(e.keycode, false)
-        this.ptt.keyUp(e.keycode, Date.now())
-      })
+      this.listen(uio)
       uio.uIOhook.start()
       this.hookRunning = true
       setModifierTracking(true)
@@ -145,6 +165,25 @@ export class Hotkeys {
         this.hints.setHint('hook', 'Hold-to-talk is unavailable (keyboard hook failed). The hands-free shortcut still works.')
       }
     }
+  }
+
+  /** Once: a second start after a failed one must not hear every key twice. */
+  private listen(uio: NonNullable<ReturnType<typeof loadUiohook>>): void {
+    if (this.wired) return
+    this.wired = true
+    uio.uIOhook.on('keydown', (e) => {
+      if (!this.sawKey) {
+        this.sawKey = true
+        setInputMonitoringState(true)
+      }
+      noteKey(e.keycode, true)
+      if (e.keycode === ESC && this.recorder.isRecording) this.recorder.cancel()
+      this.ptt.keyDown(e.keycode, Date.now())
+    })
+    uio.uIOhook.on('keyup', (e) => {
+      noteKey(e.keycode, false)
+      this.ptt.keyUp(e.keycode, Date.now())
+    })
   }
 
   private updatePttKey(): void {

@@ -6,8 +6,8 @@ import { useToast } from './Toast'
 
 const META: Record<PermissionKind, { title: string; why: string }> = {
   microphone: { title: 'Microphone', why: 'Needed to hear you while you hold the dictation key.' },
-  accessibility: { title: 'Accessibility', why: 'Lets WisprRam paste the text into the app you are using.' },
-  'input-monitoring': { title: 'Input Monitoring', why: 'Lets WisprRam detect the push-to-talk key while other apps are focused.' }
+  accessibility: { title: 'Accessibility', why: 'Lets WisprRam hear your dictation key and paste the text into the app you are using.' },
+  'input-monitoring': { title: 'Input Monitoring', why: 'Only if the key still isn’t heard once Accessibility is on.' }
 }
 
 const STATE: Record<PermissionState, { label: string; tone: 'good' | 'warn' | 'bad' | 'neutral' }> = {

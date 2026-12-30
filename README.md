@@ -203,7 +203,7 @@ Yes. Offline dictation works anywhere. To reach your server, use a VPN. Install 
 Code signing certificates cost money and WisprRam is a free hobby-scale project. macOS needs one `xattr` command, Windows shows a SmartScreen warning once. Build it yourself from source if you prefer ([docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)).
 
 **Hold-to-talk does nothing on macOS.**
-Grant Accessibility and Input Monitoring to WisprRam, then quit and reopen it. After updating the app, remove the old entry and add it again.
+Switch WisprRam on under System Settings, Privacy & Security, Accessibility. It starts listening right away. After updating the app, remove the old entry there and add it again.
 
 **Can I use a bigger model for better cleanup?**
 Yes: `ollama pull qwen2.5:7b` and set `llm_model` in Settings or the `WISPRRAM_LLM_MODEL` variable. It needs about 5 GB more VRAM and adds a few hundred milliseconds. See [docs/SERVER_SETUP.md](docs/SERVER_SETUP.md#changing-models).
