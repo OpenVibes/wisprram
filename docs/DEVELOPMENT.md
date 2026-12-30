@@ -92,7 +92,9 @@ The API tests drive the FastAPI app with fake STT and LLM backends. The integrat
 
 ## Building installers
 
-Version comes from `client/package.json` (`npm version` it, or edit it, and keep `backend/pyproject.toml` and `wisprram_server/config.py` in step for a release). Output goes to `client/release/<version>/`.
+Version comes from `client/package.json` (`npm version` it, or edit it). The server has its own version in `backend/pyproject.toml` and `wisprram_server/config.py`. Output goes to `client/release/<version>/`.
+
+The installers contain the English, Spanish, Italian and Portuguese offline model. `npm run models` in `client/` fetches it (hash-checked, kept between builds); the build scripts and the release workflow do this first.
 
 ### macOS dmg (on a Mac)
 
@@ -114,6 +116,12 @@ This runs `electron-builder` inside `electronuserland/builder:wine` (set `WR_BUI
 
 Nothing is ever published from a local build: both scripts pass `--publish never`.
 
+### The offline speech engine
+
+`client/resources/offline/tinyasr.wasm` is committed. `scripts/build-tinyasr.sh` rebuilds it from the pinned tinyasr source (needs Rust). See [OFFLINE.md](OFFLINE.md).
+
+To test it in the real app, start `client/dev/mock-server.mjs` and run the app with `WISPRRAM_SMOKE=1`, `WISPRRAM_USER_DATA=<empty folder>`, `WISPRRAM_SMOKE_AUDIO=<recording>`, `WISPRRAM_SMOKE_WORDS=<what must be heard>` and, to try a real download, `WISPRRAM_SMOKE_LANGUAGE=hi`.
+
 ### Icons
 
 All icons come from the logo artwork in `client/build/logo-source.png`. `client/build/make-icons.py` (needs Pillow and numpy) separates the wave mark from its background and writes the app icon (`client/build/icon.png`, 1024 px), the tray icons in `client/resources/tray/`, the sidebar mark `client/src/renderer/src/assets/logo-mark.png` and the website's favicons and social image in `site/assets/`. Pass Figtree and Instrument Serif Italic font files as arguments to render `og.png` with the site's fonts.
@@ -122,12 +130,12 @@ All icons come from the logo artwork in `client/build/logo-source.png`. `client/
 
 Releases are built by GitHub Actions ([`.github/workflows/release.yml`](../.github/workflows/release.yml)).
 
-1. Update the version in `client/package.json`, `backend/pyproject.toml` and `backend/wisprram_server/config.py` (`VERSION`), and move the "Unreleased" notes in [CHANGELOG.md](../CHANGELOG.md) under the new version.
+1. Update the version in `client/package.json`, and in `backend/pyproject.toml` and `backend/wisprram_server/config.py` (`VERSION`) when the server changed, and move the "Unreleased" notes in [CHANGELOG.md](../CHANGELOG.md) under the new version.
 2. Merge to `main`, make sure CI is green.
 3. Tag and push:
    ```bash
-   git tag v0.2.0
-   git push origin v0.2.0
+   git tag v0.3.0
+   git push origin v0.3.0
    ```
 4. The workflow checks that the tag matches `client/package.json`, builds the dmg on a macOS arm64 runner, the exe on Windows, and the deb and AppImage on Ubuntu, and attaches them to a **draft** GitHub Release named after the tag with generated release notes.
 5. Review the draft, edit the notes, publish it. The website's download buttons read the latest published release automatically.

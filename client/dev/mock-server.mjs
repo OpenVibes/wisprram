@@ -130,7 +130,7 @@ const server = createServer(async (req, res) => {
         version: '0.0.0-mock',
         stt: { model: 'large-v3-turbo', device: 'cuda', loaded: true },
         llm: { provider: 'ollama', model: 'qwen2.5:3b', reachable: true },
-        gpu: { name: 'Mock RTX 4060', mem_used_mb: 4200, mem_total_mb: 8188 }
+        gpu: { name: 'Mock GPU', mem_used_mb: 4200, mem_total_mb: 8188 }
       })
     }
     if (m === 'POST' && path === '/v1/pair') {

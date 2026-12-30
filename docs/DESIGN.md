@@ -116,6 +116,7 @@ client/src/
 - **Context.** The frontmost app name (macOS via System Events, Windows via PowerShell, Linux best effort) is sent as `app` for per-app styles.
 - **Permissions (macOS).** Microphone, Accessibility and Input Monitoring status checks with deep links to System Settings.
 - **Settings store.** JSON in the Electron `userData` folder; the token is encrypted with `safeStorage` when available.
+- **Offline fallback.** `offline/router.ts` decides per recording between the server and the model on this computer; `offline/worker.ts` runs tinyasr (WebAssembly) in a worker thread. See [OFFLINE.md](OFFLINE.md).
 - **Local archive.** Writes the per-dictation folders and `index.jsonl` described in [ARCHIVE.md](ARCHIVE.md).
 - **API client.** Fetch from the main process with timeouts; health polling every 10 s and immediately on resume or network change.
 
@@ -139,6 +140,7 @@ Plain React and CSS variables with no UI library; light and dark follow the syst
 | LLM output guarded by rules | A 3B model sometimes answers the transcript or rewrites meaning; guards and a rules fallback bound the damage |
 | Plain HTTP and bearer tokens | Simple on a trusted LAN; use Tailscale or WireGuard for remote use. See [../SECURITY.md](../SECURITY.md) |
 | Electron client | One codebase for three desktop OSes; global key hooks and paste injection are the hard part and `uiohook-napi` covers all three |
+| Offline engine as WebAssembly in a worker | One 0.8 MB file for three desktop OSes instead of native modules; several times faster than real time, and a crash cannot take the app down |
 | Additive API contract | Clients and servers can be upgraded independently |
 | Archive on the client, retention on the server | The archive is a personal, portable copy owned by the user; retention gives cross-device replay |
 

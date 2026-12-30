@@ -78,7 +78,7 @@ describe('mock bridge', () => {
     b.connection.onStatus((s) => seen.push(s.connection))
     const st = await b.connection.pair('http://192.168.1.50:8790', '123456')
     expect(st.connection).toBe('connected')
-    expect(st.health?.gpu?.name).toMatch(/4060/)
+    expect(st.health?.gpu?.name).toMatch(/laptop GPU/)
     expect(seen).toContain('connected')
     await b.connection.unpair()
     expect((await b.connection.status()).connection).toBe('unpaired')

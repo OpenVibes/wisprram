@@ -6,7 +6,7 @@ export const MOCK_HEALTH: Health = {
   version: '0.1.0',
   stt: { model: 'large-v3-turbo', device: 'cuda', loaded: true },
   llm: { provider: 'ollama', model: 'qwen2.5:3b', reachable: true },
-  gpu: { name: 'NVIDIA GeForce RTX 4060 Laptop GPU', mem_used_mb: 4120, mem_total_mb: 8188 }
+  gpu: { name: 'NVIDIA laptop GPU', mem_used_mb: 4120, mem_total_mb: 8188 }
 }
 
 export const MOCK_SERVER_SETTINGS: ServerSettings = {
@@ -80,8 +80,8 @@ const SAMPLES: Array<{ raw: string; text: string; app: string | null; kind?: 'co
     kind: 'command'
   },
   {
-    raw: 'the whisper ram server is running on the rtx four zero six zero and latency looks great',
-    text: 'The WisprRam server is running on the RTX 4060, and latency looks great.',
+    raw: 'um the whisper ram server is back up again and latency looks great',
+    text: 'The WisprRam server is back up again, and latency looks great.',
     app: 'Visual Studio Code'
   },
   {

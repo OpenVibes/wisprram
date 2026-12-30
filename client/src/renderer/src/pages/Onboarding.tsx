@@ -12,6 +12,7 @@ import { micErrorMessage } from '../lib/audio'
 import { isMocked } from '../mock/install'
 import { errorMessage, plural } from '../lib/format'
 import { acceleratorKeycaps, pttKeycaps } from '../lib/keys'
+import { thisComputer } from '../lib/offline'
 import { navigate } from '../lib/route'
 
 type StepId = 'welcome' | 'connect' | 'mic' | 'permissions' | 'archive' | 'try'
@@ -45,6 +46,7 @@ export function Onboarding(): React.JSX.Element {
   }
 
   const connected = status?.connection === 'connected'
+  const offline = status?.offline === true
 
   return (
     <div className="onboarding">
@@ -91,6 +93,14 @@ export function Onboarding(): React.JSX.Element {
             </h1>
             <p className="lead">Enter your server address and the 6-digit pairing code from your PC (run <code>wisprram-server pair</code> there).</p>
             <ConnectForm autoFocus showUnpair={false} />
+            {offline && !connected && (
+              <div className="callout">
+                <Icon name="mic" size={16} />
+                <span>
+                  No server yet? English already works on {thisComputer(platform)} by itself. A server adds better recognition, AI cleanup, snippets and command mode, and you can connect one any time.
+                </span>
+              </div>
+            )}
           </div>
         )}
 
@@ -118,7 +128,7 @@ export function Onboarding(): React.JSX.Element {
           <div className="btn-row">
             {step === 'connect' && !connected && (
               <Button variant="ghost" onClick={() => setIndex((i) => i + 1)}>
-                Continue anyway
+                {offline ? 'Continue without a server' : 'Continue anyway'}
               </Button>
             )}
             {last ? (

@@ -9,18 +9,23 @@ import { useHistoryAudio, type PlayerState } from '../hooks/useHistoryAudio'
 import { metaRows } from '../lib/archive'
 import { useDebounced } from '../hooks/useDebounced'
 import { groupByDay, formatTime } from '../lib/dates'
+import { useApp } from '../app/AppContext'
+import { thisComputer } from '../lib/offline'
 import { errorMessage, formatSeconds, formatTimer, plural } from '../lib/format'
 
 const PAGE = 30
 
 export function History(): React.JSX.Element {
   const toast = useToast()
+  const { platform, status } = useApp()
+  const here = thisComputer(platform)
   const [query, setQuery] = useState('')
   const [searching, setSearching] = useState(false)
   const [tab, setTab] = useState('all')
   const q = useDebounced(query.trim(), 250)
   const [items, setItems] = useState<HistoryItem[]>([])
   const [total, setTotal] = useState(0)
+  const [localOnly, setLocalOnly] = useState(false)
   const [loading, setLoading] = useState(true)
   const [loadingMore, setLoadingMore] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -42,6 +47,7 @@ export function History(): React.JSX.Element {
         if (id !== req.current) return
         setItems(page.items)
         setTotal(page.total)
+        setLocalOnly(!!page.local_only)
         setError(null)
       } catch (e) {
         if (id === req.current) setError(errorMessage(e))
@@ -55,6 +61,14 @@ export function History(): React.JSX.Element {
   useEffect(() => {
     void loadFirst()
   }, [loadFirst])
+
+  // the server came back or went away: the list changes with it
+  const connection = status?.connection
+  const known = useRef(connection)
+  useEffect(() => {
+    if (known.current !== undefined && connection !== known.current && connection !== 'connecting') void loadFirst(true)
+    known.current = connection
+  }, [connection, loadFirst])
 
   // live update when a new dictation completes
   useEffect(() => window.wisprram.dictation.onResult(() => void loadFirst(true)), [loadFirst])
@@ -189,7 +203,7 @@ export function History(): React.JSX.Element {
           <input type="search" aria-label="Search history" placeholder="Search your dictations" value={query} autoFocus onChange={(e) => setQuery(e.target.value)} />
         </div>
       )}
-      {!error && !loading && total > 0 && <p className="muted small list-count">{plural(total, 'dictation')}{q ? ' match' : ' saved on your server'}</p>}
+      {!error && !loading && total > 0 && <p className="muted small list-count">{plural(total, 'dictation')}{q ? ' match' : localOnly ? ` on ${here}` : ' saved'}{localOnly && (connection === 'unconfigured' ? '' : '. The rest is on your server.')}</p>}
 
       {error ? (
         <ErrorInline message={error} onRetry={() => void loadFirst()} />
@@ -227,6 +241,7 @@ export function History(): React.JSX.Element {
                         <span>{plural(h.word_count, 'word')}</span>
                         {h.audio_ms > 0 && <span>{formatSeconds(h.audio_ms)}</span>}
                         {h.kind === 'command' && <Badge tone="accent">Command</Badge>}
+                        {h.meta?.offline === true && <Badge>Offline</Badge>}
                       </div>
                     </div>
                     <div className="h-actions">
@@ -251,7 +266,7 @@ export function History(): React.JSX.Element {
         </div>
       )}
 
-      <ConfirmDialog open={confirmClear} title="Clear all history?" body={`This permanently deletes all ${plural(total, 'dictation')} from your server. This cannot be undone.`} confirmLabel="Clear all" danger busy={clearing} onConfirm={clearAll} onCancel={() => setConfirmClear(false)} />
+      <ConfirmDialog open={confirmClear} title="Clear all history?" body={`This permanently deletes all ${plural(total, 'dictation')} ${localOnly ? `from ${here}` : 'from your server and this computer'}. This cannot be undone.`} confirmLabel="Clear all" danger busy={clearing} onConfirm={clearAll} onCancel={() => setConfirmClear(false)} />
     </div>
   )
 }

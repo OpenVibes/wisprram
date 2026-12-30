@@ -11,6 +11,7 @@ import { middleEllipsis } from '../lib/archive'
 import { relativeTime } from '../lib/dates'
 import { errorMessage, formatMinutes, formatNumber, greeting, plural, truncate } from '../lib/format'
 import { acceleratorKeycaps, pttKeycaps } from '../lib/keys'
+import { thisComputer } from '../lib/offline'
 import { navigate } from '../lib/route'
 import type { AppStatus } from '../../../shared/ipc'
 
@@ -43,6 +44,9 @@ export function Home(): React.JSX.Element {
 
   const connection = status?.connection
   const health = status?.health
+  /** The server is away and the model on this computer does the work. */
+  const offline = status?.offline === true
+  const here = thisComputer(platform)
   const recording = status?.rec.phase === 'recording' && status.rec.mode === 'handsfree'
 
   const copy = async (text: string): Promise<void> => {
@@ -65,7 +69,7 @@ export function Home(): React.JSX.Element {
       <PageHeader
         title={greeting(new Date().getHours())}
         actions={
-          <Button variant={recording ? 'danger' : 'primary'} icon={recording ? 'stop' : 'mic'} onClick={() => void window.wisprram.dictation.toggleHandsFree()} disabled={connection !== 'connected' && !recording}>
+          <Button variant={recording ? 'danger' : 'primary'} icon={recording ? 'stop' : 'mic'} onClick={() => void window.wisprram.dictation.toggleHandsFree()} disabled={connection !== 'connected' && !offline && !recording}>
             {recording ? 'Stop hands-free' : 'Start hands-free'}
           </Button>
         }
@@ -96,8 +100,8 @@ export function Home(): React.JSX.Element {
           <>
             <div className="conn-head">
               <div className="conn-title">
-                <StatusDot tone={connectionTone(status.connection)} />
-                <h2>{status.connection === 'connected' ? 'Connected to your PC' : status.connection === 'unconfigured' ? 'Connect to your server' : CONNECTION_LABEL[status.connection]}</h2>
+                <StatusDot tone={offline ? 'warn' : connectionTone(status.connection)} />
+                <h2>{offline ? `Dictating on ${here}` : status.connection === 'connected' ? 'Connected to your PC' : status.connection === 'unconfigured' ? 'Connect to your server' : CONNECTION_LABEL[status.connection]}</h2>
                 {health && health.status === 'degraded' && <Badge tone="warn">Degraded</Badge>}
               </div>
               {status.serverUrl && <code className="server-url">{status.serverUrl}</code>}
@@ -137,14 +141,25 @@ export function Home(): React.JSX.Element {
               </dl>
             ) : (
               <div className="conn-problem">
-                <p>{status.hint || DEFAULT_HINT[status.connection]}</p>
+                {offline && (
+                  <p>
+                    {status.connection === 'unconfigured' ? 'No server is set up, so a small speech model here does the work.' : 'Your server is away, so a small speech model here takes over until it is back.'} AI cleanup, snippets and
+                    command mode need the server.
+                  </p>
+                )}
+                <p className={offline ? 'muted small' : ''}>{status.hint || DEFAULT_HINT[status.connection]}</p>
                 <div className="btn-row">
-                  <Button variant="primary" icon={status.connection === 'unconfigured' ? 'wifi' : 'settings'} onClick={() => navigate('settings', 'server')}>
+                  <Button variant={offline ? 'secondary' : 'primary'} icon={status.connection === 'unconfigured' ? 'wifi' : 'settings'} onClick={() => navigate('settings', 'server')}>
                     {status.connection === 'unconfigured' ? 'Connect to your server' : 'Settings'}
                   </Button>
                   <Button icon="refresh" onClick={() => void refreshStatus()}>
                     Retry
                   </Button>
+                  {offline && (
+                    <Button variant="ghost" onClick={() => navigate('settings', 'offline')}>
+                      Offline languages
+                    </Button>
+                  )}
                 </div>
               </div>
             )}
@@ -210,7 +225,9 @@ export function Home(): React.JSX.Element {
         </Card>
 
         <Card title="Your stats" description="Everything you have dictated so far.">
-          {stats.error ? (
+          {stats.error && offline ? (
+            <p className="muted small">Your stats are kept on your server. They are back when it is.</p>
+          ) : stats.error ? (
             <ErrorInline message={stats.error} onRetry={() => void stats.reload()} />
           ) : (
             <div className="tiles">
@@ -237,7 +254,10 @@ export function Home(): React.JSX.Element {
           </Button>
         }
       >
-        {recent.error ? (
+        {recent.data?.local_only && recent.data.items.length > 0 && <p className="muted small">Made on {here} while the server was away.</p>}
+        {recent.error && offline ? (
+          <p className="muted small">Your earlier dictations are on your server. New ones show up here right away.</p>
+        ) : recent.error ? (
           <ErrorInline message={recent.error} onRetry={() => void recent.reload()} />
         ) : recent.loading && !recent.data ? (
           <SkeletonList rows={3} h={48} />

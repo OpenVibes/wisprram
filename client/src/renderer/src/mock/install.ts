@@ -19,6 +19,11 @@ export function installMockBridgeIfNeeded(): boolean {
     const b = createMockBridge({ paired: q.get('unpaired') !== '1', seedArchive: true })
     window.wisprram = b
     window.__WISPRRAM_MOCK__ = b.mock
+    // ?connection=unreachable (server away), ?offline=en,hi (offline languages on this computer)
+    const conn = q.get('connection')
+    if (conn) b.mock.setConnection(conn as Parameters<typeof b.mock.setConnection>[0])
+    const langs = q.get('offline')
+    if (langs) b.mock.setOffline(langs.split(','))
     // dev conveniences: ?theme=light|dark, ?unpaired=1 (start unpaired)
     const theme = q.get('theme')
     if (theme === 'light' || theme === 'dark') void b.settings.set({ theme })

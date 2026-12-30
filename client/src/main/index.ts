@@ -225,7 +225,7 @@ async function boot(): Promise<void> {
   conn.start()
 
   if (SMOKE) {
-    void runSmokeTest({ settings, api, conn, windows, archive })
+    void runSmokeTest({ settings, api, conn, windows, archive, offline, router })
     return
   }
 

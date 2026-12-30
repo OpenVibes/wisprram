@@ -7,7 +7,8 @@
 <p align="center">
   <strong><em>Wispr to your RAM.</em></strong><br>
   Hold a key, speak, and clean text appears in any app.<br>
-  Your voice, your GPU, your words. Nothing leaves your network.
+  Your voice, your GPU, your words. Nothing leaves your network.<br>
+  And when your server is out of reach, a small model on your computer keeps going.
 </p>
 
 <p align="center">
@@ -36,7 +37,7 @@
 
 **Wispr to your RAM.** WisprRam is a self-hosted, open-source voice dictation app. You run a small server on a Linux machine with an NVIDIA GPU. It transcribes with [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (`large-v3-turbo`) and tidies the text with a local LLM through [Ollama](https://ollama.com) (`qwen2.5:3b`). Lightweight desktop apps for macOS, Windows and Linux record your voice, send it to your server over your own network and paste the result into whatever app has focus.
 
-A 3 second dictation comes back in about **0.4 seconds** on a laptop RTX 4060. No subscription, no cloud, no account.
+A 3 second dictation comes back in about **0.4 seconds** on a laptop GPU. No subscription, no cloud, no account.
 
 <p align="center">
   <a href="https://wisprram.servewell.site/#film">
@@ -49,6 +50,7 @@ A 3 second dictation comes back in about **0.4 seconds** on a laptop RTX 4060. N
 ## Features
 
 - **Push-to-talk anywhere.** Hold a key, talk, release; the text is typed into the focused app. Double-tap to lock hands-free.
+- **Works without the server.** When your server can't be reached, a small speech model on your computer takes over by itself. English is ready after installing, 74 more languages are one download each. [Details](docs/OFFLINE.md).
 - **AI cleanup.** Removes "um" and "uh", resolves self-corrections ("at 4, no, 5" becomes "at 5"), adds punctuation, handles spoken commands like "new line", turns spoken lists into lists. Levels `none`, `light`, `full`.
 - **Writing styles.** Formal, casual or very casual, with per-app overrides (formal in Mail, very casual in Messages).
 - **Command mode.** Select text, press a shortcut and say "make this more polite" or "translate to Spanish". The selection is replaced.
@@ -80,6 +82,8 @@ flowchart LR
     W --> C["Cleanup<br/>rules + Ollama qwen2.5"]
   end
   A -- "audio over HTTP + bearer token" --> S
+  A -. "server away" .-> O["Small speech model<br/>on this computer"]
+  O -.-> P
   C -- "clean text" --> A
 ```
 
@@ -125,6 +129,8 @@ Download it from the [latest release](https://github.com/OpenVibes/wisprram/rele
 
 Open WisprRam, enter the server URL and the pairing code, grant the permissions it asks for, and try it: hold **Right Option** (macOS) or **Right Ctrl** (Windows, Linux) and speak.
 
+No server yet? Install the app, choose "Continue without a server", and dictate in English right away.
+
 Full walkthroughs: [Server setup](docs/SERVER_SETUP.md) · [App setup and permissions](docs/CLIENT_SETUP.md).
 
 ## Hotkeys
@@ -164,7 +170,7 @@ Each part can be switched off, failed requests still save the audio, and history
 
 ## Privacy
 
-WisprRam has no cloud component, no telemetry, no accounts and no analytics. Audio goes from your computer to **your** server and nowhere else. Transcription and cleanup run on your GPU. History is stored in a SQLite file on your server; the archive is a folder on your computer (its `meta.json` files record the address of your own server, so keep that in mind before sharing an archive). The one thing to know is that traffic on your LAN is plain HTTP, so only run it on a network you trust or put it behind Tailscale or WireGuard. See [SECURITY.md](SECURITY.md).
+WisprRam has no cloud component, no telemetry, no accounts and no analytics. Audio goes from your computer to **your** server and nowhere else. Offline dictation runs inside the app, and only the languages you add are downloaded (from Hugging Face). Transcription and cleanup run on your GPU. History is stored in a SQLite file on your server; the archive is a folder on your computer (its `meta.json` files record the address of your own server, so keep that in mind before sharing an archive). The one thing to know is that traffic on your LAN is plain HTTP, so only run it on a network you trust or put it behind Tailscale or WireGuard. See [SECURITY.md](SECURITY.md).
 
 ## Documentation
 
@@ -172,6 +178,7 @@ WisprRam has no cloud component, no telemetry, no accounts and no analytics. Aud
 |---|---|
 | [docs/SERVER_SETUP.md](docs/SERVER_SETUP.md) | Prerequisites, install, firewall, systemd, pairing, configuration, models, upgrade, troubleshooting |
 | [docs/CLIENT_SETUP.md](docs/CLIENT_SETUP.md) | Per-OS install, onboarding, permissions, Wayland, where settings and logs live |
+| [docs/OFFLINE.md](docs/OFFLINE.md) | Dictating without the server: languages, what differs, how it is built |
 | [docs/ARCHIVE.md](docs/ARCHIVE.md) | Local archive and server audio retention |
 | [docs/API.md](docs/API.md) | HTTP API reference with curl examples |
 | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Repo layout, dev loops, tests, building installers, releasing |
@@ -186,8 +193,11 @@ A GPU makes dictation feel instant (about 0.4 s for a short clip). Without one t
 **Which languages work?**
 Whisper large-v3-turbo handles about 100 languages and the server can auto-detect. Setting a fixed language is about 0.2 s faster. Cleanup quality in languages other than English depends on the LLM you choose; `qwen2.5` is decent in major languages.
 
+**What happens when my server is off?**
+The app notices and transcribes on your own computer until the server is back. You get punctuated text; AI cleanup, snippets and command mode wait for the server. See [docs/OFFLINE.md](docs/OFFLINE.md).
+
 **Can I use it away from home?**
-Yes, through a VPN. Install [Tailscale](https://tailscale.com) on the server and your laptop and enter the Tailscale address as the server URL. Do not expose port 8790 to the internet.
+Yes. Offline dictation works anywhere. To reach your server, use a VPN. Install [Tailscale](https://tailscale.com) on the server and your laptop and enter the Tailscale address as the server URL. Do not expose port 8790 to the internet.
 
 **Why is the app unsigned?**
 Code signing certificates cost money and WisprRam is a free hobby-scale project. macOS needs one `xattr` command, Windows shows a SmartScreen warning once. Build it yourself from source if you prefer ([docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)).
@@ -225,4 +235,4 @@ Bug reports, ideas and pull requests are welcome. Start with [CONTRIBUTING.md](C
 
 ## Acknowledgements
 
-WisprRam stands on excellent open-source work: [OpenAI Whisper](https://github.com/openai/whisper), [faster-whisper](https://github.com/SYSTRAN/faster-whisper) and [CTranslate2](https://github.com/OpenNMT/CTranslate2), [Ollama](https://ollama.com), the [Qwen](https://github.com/QwenLM/Qwen2.5) models, [Electron](https://www.electronjs.org), [uiohook-napi](https://github.com/SnosMe/uiohook-napi), [FastAPI](https://fastapi.tiangolo.com) and [PyAV](https://github.com/PyAV-Org/PyAV).
+WisprRam stands on excellent open-source work: [OpenAI Whisper](https://github.com/openai/whisper), [faster-whisper](https://github.com/SYSTRAN/faster-whisper) and [CTranslate2](https://github.com/OpenNMT/CTranslate2), [tinyasr](https://github.com/dkaraush/tinyasr) (offline dictation), [Silero VAD](https://github.com/snakers4/silero-vad), [Ollama](https://ollama.com), the [Qwen](https://github.com/QwenLM/Qwen2.5) models, [Electron](https://www.electronjs.org), [uiohook-napi](https://github.com/SnosMe/uiohook-napi), [FastAPI](https://fastapi.tiangolo.com) and [PyAV](https://github.com/PyAV-Org/PyAV).

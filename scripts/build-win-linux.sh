@@ -27,6 +27,7 @@ docker run --rm --user "$UID_GID" \
     mkdir -p "$HOME"
     node -v; npm -v
     npm ci --no-audit --no-fund
+    node scripts/fetch-offline-models.mjs
     npx electron-vite build
     npx electron-builder --win --x64 --linux --x64 --publish never
     ls -lh release/*/

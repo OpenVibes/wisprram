@@ -164,7 +164,7 @@ function Pill({ state, visible, getLevel }: { state: RecState; visible: boolean;
             <Icon name="check" size={14} strokeWidth={2.6} />
           </span>
           <span className="label">{state.mode === 'command' ? 'Done' : `${state.words} ${state.words === 1 ? 'word' : 'words'}`}</span>
-          {state.offline && <span className="label where">on this computer</span>}
+          {state.offline && <span className="label where">{/Mac/i.test(navigator.userAgent) ? 'on this Mac' : 'on this computer'}</span>}
         </>
       )}
       {state.phase === 'error' && (

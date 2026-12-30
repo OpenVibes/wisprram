@@ -3,6 +3,7 @@ import type { ClientSettings } from '../../../shared/settings'
 import { useApp } from '../app/AppContext'
 import { ConnectForm } from '../components/ConnectForm'
 import { MicSection } from '../components/MicSection'
+import { OfflineCard } from '../components/OfflineCard'
 import { PermissionsList } from '../components/PermissionsList'
 import { RecordingsCard } from '../components/RecordingsCard'
 import { ShortcutRecorder } from '../components/ShortcutRecorder'
@@ -16,6 +17,7 @@ import { errorMessage } from '../lib/format'
 
 const SECTIONS: Array<{ id: string; label: string; macOnly?: boolean }> = [
   { id: 'server', label: 'Server' },
+  { id: 'offline', label: 'Offline' },
   { id: 'microphone', label: 'Microphone' },
   { id: 'archive', label: 'Recordings & archive' },
   { id: 'hotkeys', label: 'Hotkeys' },
@@ -80,6 +82,8 @@ export function Settings(): React.JSX.Element {
       <Card id="sec-server" title="Server" description="Your WisprRam server, running on your PC. Nothing leaves your network.">
         <ConnectForm />
       </Card>
+
+      <OfflineCard />
 
       <Card id="sec-microphone" title="Microphone">
         <MicSection />

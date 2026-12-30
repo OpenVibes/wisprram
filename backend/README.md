@@ -181,7 +181,7 @@ mode only), `internal_error`.
 
 ## Measured latency
 
-RTX 4060 Laptop, driver 595, CUDA fp16, beam 5, `qwen2.5:3b`, median of 10 via HTTP on localhost:
+Laptop GPU, CUDA fp16, beam 5, `qwen2.5:3b`, median of 10 via HTTP on localhost:
 
 | clip | language | decode | stt | llm | total |
 |---|---|---|---|---|---|

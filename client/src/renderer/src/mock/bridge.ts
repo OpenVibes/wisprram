@@ -10,6 +10,8 @@ import type {
   Snippet,
   Stats
 } from '../../../shared/api'
+import { BUILT_IN_PACK, OFFLINE_LANGUAGES, PACKS } from '../../../shared/offline-catalog'
+import type { OfflineStatus } from '../../../shared/ipc'
 import type { AppInfo, AppStatus, ArchiveEntry, PermissionKind, PermissionState, Permissions, RecMode, RecState, WisprramBridge } from '../../../shared/ipc'
 import { defaultSettings, type ClientSettings } from '../../../shared/settings'
 import { isAbsolutePath } from '../lib/archive'
@@ -46,6 +48,8 @@ export interface MockControls {
   emitStop(): void
   emitCancel(): void
   setConnection(c: AppStatus['connection']): void
+  /** Marks offline languages as downloaded and chosen (demo). */
+  setOffline(codes: string[]): void
   /** Folders the UI asked the OS to open (archive.open), newest last. */
   opened(): string[]
   /** Last audio the overlay delivered via recorder.sendAudio (for demos/tests). */
@@ -115,6 +119,35 @@ export function createMockBridge(opts: MockOptions = {}): WisprramBridge & { moc
   }
   let recTimer: ReturnType<typeof setTimeout> | undefined
 
+  // offline dictation: the built-in pack plus whatever was "downloaded" in this session
+  const packs = new Set([BUILT_IN_PACK])
+  const downloading = new Map<string, number>()
+  const evOffline = emitter<OfflineStatus>()
+  const offlineStatus = (): OfflineStatus => {
+    const chosen = new Set(settings.offlineLanguages ?? ['en'])
+    const languages = OFFLINE_LANGUAGES.map((l) => ({
+      code: l.code,
+      name: l.name,
+      chosen: chosen.has(l.code),
+      installed: packs.has(l.pack),
+      builtIn: l.pack === BUILT_IN_PACK,
+      downloadBytes: packs.has(l.pack) ? 0 : PACKS[l.pack]!.bytes,
+      ...(downloading.has(l.code) ? { progress: downloading.get(l.code)! } : {})
+    }))
+    return {
+      supported: true,
+      ready: settings.offlineFallback !== false && languages.some((l) => l.chosen && l.installed),
+      diskBytes: [...packs].filter((p) => p !== BUILT_IN_PACK).reduce((n, p) => n + PACKS[p]!.bytes, 0),
+      languages
+    }
+  }
+  const setOfflineLanguages = (codes: string[]): void => {
+    settings = { ...settings, offlineLanguages: codes }
+    evSettings.emit(clone(settings))
+    evOffline.emit(offlineStatus())
+    publishStatus({})
+  }
+
   const evSettings = emitter<ClientSettings>()
   const evStatus = emitter<AppStatus>()
   const evResult = emitter<DictationResult | CommandResult>()
@@ -125,6 +158,8 @@ export function createMockBridge(opts: MockOptions = {}): WisprramBridge & { moc
 
   const publishStatus = (patch: Partial<AppStatus>): AppStatus => {
     status = { ...status, ...patch, rec }
+    delete status.offline
+    if (status.connection !== 'connected' && status.connection !== 'connecting' && offlineStatus().ready) status.offline = true
     evStatus.emit(clone(status))
     return clone(status)
   }
@@ -215,6 +250,10 @@ export function createMockBridge(opts: MockOptions = {}): WisprramBridge & { moc
         await wait(null, 0.4)
         settings = { ...settings, ...patch }
         evSettings.emit(clone(settings))
+        if ('offlineFallback' in patch || 'offlineLanguages' in patch) {
+          evOffline.emit(offlineStatus())
+          publishStatus({})
+        }
         return clone(settings)
       },
       onChange: evSettings.on
@@ -312,6 +351,33 @@ export function createMockBridge(opts: MockOptions = {}): WisprramBridge & { moc
       },
       recent: (limit = 10) => wait(archived.slice(0, limit), 0.5),
       onSaved: evSaved.on
+    },
+    offline: {
+      status: () => wait(offlineStatus(), 0.3),
+      onStatus: evOffline.on,
+      install: async (code) => {
+        const lang = OFFLINE_LANGUAGES.find((l) => l.code === code)
+        if (!lang) throw new Error('Unknown language')
+        if (!packs.has(lang.pack)) {
+          for (let p = 0; p < 1; p += 0.04) {
+            downloading.set(code, p)
+            evOffline.emit(offlineStatus())
+            await wait(null, 1)
+            if (!downloading.has(code)) return evOffline.emit(offlineStatus()) // cancelled
+          }
+          downloading.delete(code)
+          packs.add(lang.pack)
+        }
+        setOfflineLanguages([...new Set([...(settings.offlineLanguages ?? []), code])])
+      },
+      cancel: async (code) => void downloading.delete(code),
+      remove: async (code) => {
+        const rest = (settings.offlineLanguages ?? []).filter((c) => c !== code)
+        const packOf = (c: string): string | undefined => OFFLINE_LANGUAGES.find((l) => l.code === c)?.pack
+        const pack = packOf(code)
+        if (pack && pack !== BUILT_IN_PACK && !rest.some((c) => packOf(c) === pack)) packs.delete(pack)
+        setOfflineLanguages(rest)
+      }
     },
     dictionary: {
       list: () => wait([...dictionary].sort((a, b) => a.term.localeCompare(b.term))),
@@ -427,10 +493,15 @@ export function createMockBridge(opts: MockOptions = {}): WisprramBridge & { moc
     setConnection: (c) => {
       publishStatus({ connection: c, health: c === 'connected' ? clone(MOCK_HEALTH) : null, hint: c === 'connected' ? undefined : hintFor(c) })
     },
+    setOffline: (codes) => {
+      for (const l of OFFLINE_LANGUAGES) if (codes.includes(l.code)) packs.add(l.pack)
+      setOfflineLanguages(codes)
+    },
     opened: () => [...openedPaths],
     lastAudio: () => lastAudio
   }
 
+  publishStatus({}) // offline readiness is part of the first status too
   return Object.assign(bridge, { mock })
 }
 

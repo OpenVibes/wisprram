@@ -8,6 +8,8 @@ import type { ApiClient } from './api-client'
 import type { ArchiveService } from './archive-service'
 import type { ConnectionMonitor } from './connection'
 import { log } from './log'
+import type { DictationRouter } from './offline/router'
+import type { OfflineService } from './offline/service'
 import { Recorder } from './recorder'
 import { loadUiohook } from './uio'
 import type { SettingsStore } from './settings-store'
@@ -22,6 +24,8 @@ interface Deps {
   conn: ConnectionMonitor
   windows: Windows
   archive: ArchiveService
+  offline: OfflineService
+  router: DictationRouter
 }
 
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
@@ -44,7 +48,7 @@ export async function runSmokeTest(d: Deps): Promise<void> {
   const hard = setTimeout(() => {
     log('SMOKE RESULT: FAIL (timeout)')
     app.exit(1)
-  }, 30_000)
+  }, process.env['WISPRRAM_SMOKE_AUDIO'] ? 110_000 : 30_000)
 
   if (!process.env['WISPRRAM_USER_DATA']) {
     log('SMOKE RESULT: FAIL (refusing to run without WISPRRAM_USER_DATA temp dir)')
@@ -62,7 +66,7 @@ export async function runSmokeTest(d: Deps): Promise<void> {
 
   await step('preload exposes window.wisprram', async () => {
     const keys = await evalMain<string[]>('Object.keys(window.wisprram)')
-    const want = ['app', 'settings', 'connection', 'dictation', 'history', 'archive', 'dictionary', 'snippets', 'serverSettings', 'stats', 'permissions', 'clipboard', 'recorder']
+    const want = ['app', 'settings', 'connection', 'dictation', 'history', 'archive', 'offline', 'dictionary', 'snippets', 'serverSettings', 'stats', 'permissions', 'clipboard', 'recorder']
     for (const k of want) expect(keys.includes(k), `missing namespace ${k}`)
     return keys.join(',')
   })
@@ -146,7 +150,7 @@ export async function runSmokeTest(d: Deps): Promise<void> {
     expect(s.cleanup === 'light', 'patch not applied')
   })
   await step('settings.set normalizes serverUrl', async () => {
-    const s = await evalMain<{ serverUrl: string }>(`window.wisprram.settings.set({ serverUrl: '127.0.0.1:8791/' })`)
+    const s = await evalMain<{ serverUrl: string }>(`window.wisprram.settings.set({ serverUrl: ${JSON.stringify(`${MOCK_URL.replace(/^https?:\/\//, '')}/`)} })`)
     expect(s.serverUrl === MOCK_URL, `got ${s.serverUrl}`)
   })
 
@@ -369,6 +373,57 @@ export async function runSmokeTest(d: Deps): Promise<void> {
     expect(classifyError(err) === 'unreachable', `classified as ${classifyError(err)}`)
     expect(normalizeServerUrl('10.0.0.5') === 'http://10.0.0.5:8790', 'normalize')
   })
+  // ---- v0.3 offline dictation --------------------------------------------------------------------
+  // WISPRRAM_SMOKE_AUDIO: a real recording (webm, wav…) of WISPRRAM_SMOKE_WORDS (a regular expression).
+  // WISPRRAM_SMOKE_LANGUAGE: also download that language for real, and use it.
+  const audioFile = process.env['WISPRRAM_SMOKE_AUDIO']
+  if (audioFile) {
+    const words = new RegExp(process.env['WISPRRAM_SMOKE_WORDS'] || '.', 'i')
+    const extra = process.env['WISPRRAM_SMOKE_LANGUAGE']
+    if (extra) {
+      await step(`download the offline language "${extra}"`, async () => {
+        await evalMain(`window.__p = []; void window.wisprram.offline.onStatus((s) => window.__p.push(s.languages.find((l) => l.code === ${JSON.stringify(extra)}).progress))`)
+        await evalMain(`window.wisprram.offline.install(${JSON.stringify(extra)})`)
+        const seen = await evalMain<Array<number | undefined>>('window.__p')
+        expect(seen.some((p) => p !== undefined && p > 0 && p < 1), `no progress events: ${JSON.stringify(seen)}`)
+        const s = d.offline.status().languages.find((l) => l.code === extra)!
+        expect(s.installed && s.chosen && s.downloadBytes === 0, JSON.stringify(s))
+        return `${seen.length} updates`
+      })
+    }
+    await step('server gone → the recording is transcribed on this computer and kept in History', async () => {
+      await evalMain(`window.wisprram.settings.set({ serverUrl: 'http://127.0.0.1:9' })`)
+      const st = await evalMain<{ connection: string; offline?: boolean }>('window.wisprram.connection.refresh()')
+      expect(st.connection === 'unreachable' && st.offline === true, JSON.stringify(st))
+      const type = audioFile.endsWith('.wav') ? 'audio/wav' : 'audio/webm;codecs=opus'
+      d.router.recordingStarted() // loads the model, as when the key goes down
+      const r = await d.router.dictate(new Blob([readFileSync(audioFile)], { type }), { language: 'auto', cleanup: 'full', app: { name: 'SmokeApp' } })
+      expect(r.offline && words.test(r.text), `heard: ${r.text}`)
+      const page = await evalMain<{ items: Array<{ id: string; text: string; app_name: string }>; local_only?: boolean }>('window.wisprram.history.list({ limit: 5 })')
+      expect(page.local_only && page.items[0]?.id === r.id && page.items[0]?.app_name === 'SmokeApp', JSON.stringify(page))
+      await evalMain(`window.wisprram.history.remove(${JSON.stringify(r.id)})`)
+      return `${r.language}, ${r.audio_ms} ms of audio in ${r.timings.total_ms} ms: ${r.text}`
+    })
+    await step('server connected but dies during the dictation → same recording, same result', async () => {
+      const mock = await evalMain<{ connection: string }>(`window.wisprram.settings.set({ serverUrl: ${JSON.stringify(MOCK_URL)} }).then(() => window.wisprram.connection.refresh())`)
+      expect(mock.connection === 'connected', `connection=${mock.connection}`)
+      await fetch(`${MOCK_URL}/_mock/fail-next?n=1`, { method: 'POST' })
+      const r = await d.router.dictate(new Blob([readFileSync(audioFile)]), { language: 'auto' })
+      expect(r.offline && words.test(r.text), `heard: ${r.text}`)
+      const page = await evalMain<{ items: Array<{ id: string }>; local_only?: boolean }>('window.wisprram.history.list({ limit: 5 })')
+      expect(!page.local_only && page.items.some((i) => i.id === r.id) && page.items.length > 1, `not merged into the server's history: ${JSON.stringify(page)}`)
+      await evalMain('window.wisprram.history.clear()')
+    })
+    await step('switched off → the old error, no offline text', async () => {
+      await evalMain(`window.wisprram.settings.set({ offlineFallback: false })`)
+      await fetch(`${MOCK_URL}/_mock/fail-next?n=1`, { method: 'POST' })
+      const m = await d.router.dictate(new Blob([readFileSync(audioFile)]), {}).then(() => 'OK', (e: Error) => e.message)
+      await evalMain(`window.wisprram.settings.set({ offlineFallback: true })`)
+      expect(m !== 'OK', 'transcribed although offline is off')
+      return m
+    })
+  }
+
   await step('unpair', async () => {
     await evalMain('window.wisprram.connection.unpair()')
     const s = await evalMain<{ hasToken: boolean }>('window.wisprram.settings.get()')

@@ -2122,3 +2122,40 @@ h1[tabindex='-1']:focus {
 .ob-body .lead {
   font-size: 16px;
 }
+
+/* ---------- Offline languages ---------- */
+.is-off .lang-list {
+  opacity: 0.55;
+}
+.lang-main {
+  flex: 1;
+  gap: 2px;
+}
+.lang-name {
+  font-weight: 560;
+}
+.lang-pick {
+  flex: 1 1 220px;
+  width: auto;
+}
+.lang-pct {
+  min-width: 34px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.lang-progress {
+  display: block;
+  height: 5px;
+  margin: 6px 0 4px;
+  max-width: 320px;
+  border-radius: 99px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.lang-progress i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 220ms linear;
+}

@@ -2,6 +2,17 @@
 
 All notable changes to WisprRam are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [semantic versioning](https://semver.org/).
 
+## [0.3.0]
+
+### Added
+- **Dictation without the server** (app): when the server can't be reached, or dies during a dictation, a small speech model on your computer transcribes the same recording. The app goes back to the server by itself. English is ready after installing (Spanish, Italian and Portuguese come with it), other languages are downloaded once from Settings, Offline: 75 in all. The engine is [tinyasr](https://github.com/dkaraush/tinyasr). See [docs/OFFLINE.md](docs/OFFLINE.md).
+- **Use the app with no server at all**: "Continue without a server" during setup.
+- History shows dictations made offline together with those on the server.
+- New website and a 30 second film.
+
+### Changed
+- Nothing on the server: 0.2.0 servers work with this app.
+
 ## [0.2.0]
 
 ### Added
@@ -26,5 +37,6 @@ Initial release.
 - App (Electron): push-to-talk, hands-free and command mode, overlay pill, AI cleanup levels and styles with per-app overrides, personal dictionary, snippets, history, stats, onboarding and pairing.
 - Installers: macOS arm64 dmg (ad-hoc signed), Windows x64 exe, Linux deb and AppImage.
 
+[0.3.0]: https://github.com/OpenVibes/wisprram/releases/tag/v0.3.0
 [0.2.0]: https://github.com/OpenVibes/wisprram/releases/tag/v0.2.0
 [0.1.0]: https://github.com/OpenVibes/wisprram/releases/tag/v0.1.0

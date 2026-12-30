@@ -181,7 +181,7 @@ Run `./scripts/run.sh fetch-model --model medium` to download a model ahead of t
 
 ### Expected latency
 
-Measured on an RTX 4060 Laptop (8 GB), `qwen2.5:3b`, median of 10 requests:
+Measured on a laptop GPU, `qwen2.5:3b`, median of 10 requests:
 
 | Clip | Language | Total |
 |---|---|---|

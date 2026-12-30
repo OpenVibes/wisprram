@@ -76,6 +76,7 @@ export function metaRows(meta: Record<string, unknown> | null | undefined, appNa
     if (value) rows.push({ label, value })
   }
   const m = meta ?? {}
+  if (m.offline === true) add('Made', 'On this computer, without the server')
   add('Speech model', str(m.stt_model))
   add('Language model', str(m.llm_model))
   const cleanup = str(m.cleanup)

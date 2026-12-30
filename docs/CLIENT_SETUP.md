@@ -86,7 +86,7 @@ On Ubuntu 24.04 and newer AppImages need FUSE 2 (`sudo apt install libfuse2t64`)
 The first time you open WisprRam a short wizard runs:
 
 1. **Welcome**.
-2. **Connect**: enter your server URL and the pairing code. The app shows the server's GPU and models when it connects. The URL is editable later in Settings, which helps when the server's IP changes.
+2. **Connect**: enter your server URL and the pairing code. The app shows the server's GPU and models when it connects. No server yet? Choose **Continue without a server** and dictate with the small model on your computer. The URL is editable later in Settings, which helps when the server's IP changes.
 3. **Microphone**: pick the input device and watch the level meter while you speak.
 4. **Permissions** (macOS): grant Accessibility and Input Monitoring as described above.
 5. **Recordings and archive**: optionally keep a local copy of every dictation (off by default). See [ARCHIVE.md](ARCHIVE.md).
@@ -106,7 +106,7 @@ You can repeat any of this later from **Settings**.
 
 Quick taps shorter than a quarter of a second are ignored, so a stray press does nothing. All shortcuts are changeable in **Settings, Hotkeys**.
 
-Pages in the app: **Home** (connection, hotkey hints, stats), **History** (search, copy, replay if the server kept audio, save to archive), **Dictionary** (names and jargon), **Snippets** (say a trigger, get a block of text), **Style** (cleanup level, default style, per-app styles), **Settings**. The app lives in the menu bar or system tray; closing the window keeps it running there.
+Pages in the app: **Home** (connection, hotkey hints, stats), **History** (search, copy, replay if the server kept audio, save to archive), **Dictionary** (names and jargon), **Snippets** (say a trigger, get a block of text), **Style** (cleanup level, default style, per-app styles), **Settings**. When the server can't be reached the app transcribes on your computer; choose the languages in **Settings, Offline** ([OFFLINE.md](OFFLINE.md)). The app lives in the menu bar or system tray; closing the window keeps it running there.
 
 Cleanup levels: **none** (raw transcript), **light** (instant rule-based tidy-up), **full** (rules plus the LLM; best quality).
 
@@ -118,7 +118,7 @@ Cleanup levels: **none** (raw transcript), **light** (instant rule-based tidy-up
 | Windows | `%APPDATA%\WisprRam` |
 | Linux | `~/.config/WisprRam` |
 
-Inside: `settings.json`, the encrypted pairing token, and `logs/main.log` (kept below 1 MB). The local archive is separate and lives in the folder you chose, `<Documents>/WisprRam` by default. To reset the app, quit it and delete the folder above.
+Inside: `settings.json`, the encrypted pairing token, `offline-models/` (languages you added), `offline-history.json` (dictations made without the server), and `logs/main.log` (kept below 1 MB). The local archive is separate and lives in the folder you chose, `<Documents>/WisprRam` by default. To reset the app, quit it and delete the folder above.
 
 ## Troubleshooting
 
@@ -130,4 +130,5 @@ Inside: `settings.json`, the encrypted pairing token, and `logs/main.log` (kept 
 | Hold-to-talk does nothing (Linux) | You are on Wayland: use the hands-free shortcut or log in with an X11 session. |
 | Wrong microphone | Settings, Microphone. |
 | Recording works but the text is empty | Nothing intelligible was heard. Check the level meter in Settings, Microphone. |
+| An offline dictation is in the wrong language, or nonsense | Settings, Offline: keep only the languages you speak, or set a fixed spoken language in Style. |
 | First dictation after a break is slow | The server is reloading the LLM; later ones are fast. |

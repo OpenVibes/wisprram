@@ -75,6 +75,11 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.label.where {
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.62);
+  white-space: nowrap;
+}
 .command .label {
   color: rgba(255, 255, 255, 0.78);
 }

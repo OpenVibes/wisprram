@@ -27,7 +27,7 @@ body:
     attributes:
       label: Your system
       description: OS and version of the computer running the app; for Linux also X11 or Wayland. For the server also the GPU.
-      placeholder: "macOS 15 (M2) / Ubuntu 24.04, RTX 4060"
+      placeholder: "macOS 15 (M2) / Ubuntu 24.04, NVIDIA GPU"
   - type: textarea
     id: logs
     attributes:

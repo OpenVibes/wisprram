@@ -55,7 +55,7 @@ curl $WR/health
   "version": "0.2.0",
   "stt": { "model": "large-v3-turbo", "device": "cuda", "loaded": true },
   "llm": { "provider": "ollama", "model": "qwen2.5:3b", "reachable": true },
-  "gpu": { "name": "NVIDIA GeForce RTX 4060 Laptop GPU", "mem_used_mb": 4496, "mem_total_mb": 8188 }
+  "gpu": { "name": "NVIDIA laptop GPU", "mem_used_mb": 4496, "mem_total_mb": 8188 }
 }
 ```
 
