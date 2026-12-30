@@ -99,8 +99,16 @@ export class TinyAsr {
     }
   }
 
-  /** The whole recording in one accurate pass. `pcm`: 16 kHz mono in [-1, 1]. */
+  /** The whole recording. `pcm`: 16 kHz mono in [-1, 1]. An empty answer is asked again with other silence around it. */
   transcribe(model: number, pcm: Float32Array, lang: string): string {
+    for (const lead of LEADS) {
+      const text = this.pass(model, withSilence(pcm, lead, TAIL), lang)
+      if (text) return text
+    }
+    return ''
+  }
+
+  private pass(model: number, pcm: Float32Array, lang: string): string {
     const code = this.put(cstring(lang))
     const f = this.x.tinyasr_file_new(model, code.ptr, 0, this.err, ERR_LEN)
     this.x.tinyasr_dealloc(code.ptr, code.len)
@@ -132,6 +140,19 @@ export class TinyAsr {
     const end = mem.indexOf(0, ptr)
     return new TextDecoder().decode(mem.subarray(ptr, end < 0 ? ptr : end))
   }
+}
+
+// People talk the moment they press the key. The model needs a little quiet first: on 44 recordings that start with
+// speech, 3 came back empty and 12.7 % of the English words were wrong without it, against 0 and 5.3 % with it.
+const LEADS = [0.8, 0.3, 1.2]
+const TAIL = 0.5
+
+/** The recording with seconds of silence before and after it. */
+export function withSilence(pcm: Float32Array, lead: number, tail: number, rate = 16_000): Float32Array {
+  const before = Math.round(lead * rate)
+  const out = new Float32Array(before + pcm.length + Math.round(tail * rate))
+  out.set(pcm, before)
+  return out
 }
 
 /** Words are joined with spaces; "\n" and "\n\n" words are line and paragraph breaks. */
