@@ -80,7 +80,7 @@ jobs:
           pattern: dist-*
           merge-multiple: true
           path: dist
-      - run: ls -lh dist
+      - run: ls -lhR dist # the installers are in a folder named after the version
       # Never touch a release that already exists for this tag (e.g. one published by hand with
       # locally built installers): updating it could flip it back to draft or replace its assets.
       - name: Check for an existing release
@@ -99,7 +99,7 @@ jobs:
           generate_release_notes: true
           fail_on_unmatched_files: true
           files: |
-            dist/*.dmg
-            dist/*.exe
-            dist/*.deb
-            dist/*.AppImage
+            dist/**/*.dmg
+            dist/**/*.exe
+            dist/**/*.deb
+            dist/**/*.AppImage
